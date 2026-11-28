@@ -44,7 +44,7 @@ lemma PathIntegrable.subpath {f : ℂ → ℂ} {a b : ℂ} {γ : Path a b} (hf :
 
 abbrev Path.IsPiecewiseC1 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {a b : E}
     (γ : Path a b) : Prop :=
-  IsPiecewise γ fun p ↦ ∀ x ∈ I, ContDiffAt ℝ 1 p.extend x
+  IsPiecewise γ fun p ↦ ContDiffOn ℝ 1 p.extend I
 
 /-- The contour integral `∫_γ f(z) dz` of `f : ℂ → E` along a path `γ` in `ℂ`, defined as
 `∫ t in 0..1, γ'(t) • f (γ t)`. -/
@@ -336,7 +336,11 @@ theorem goal1' {s : Set ℂ} (h : γ.IsPiecewiseC1) (F : ℂ → ℂ)
     congr 1
     ext i
     refine goal1 f (δ i) (s := s) ?_ F hf ?_ ?_
-    · fun_prop
+    · intro x hx
+      specialize hnext i x hx
+      -- unfold δ
+      
+      sorry
     · apply hint.subpath
     · rintro x ⟨t, ht⟩
       apply himg
