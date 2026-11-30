@@ -294,21 +294,29 @@ theorem contourIntegral_path_congr {a b : ℂ} (f : ℂ → ℂ) {γ τ : Path a
   sorry
 
 -- Differentiable version
-theorem goal1 {s : Set ℂ} (h : ∀ x ∈ I, DifferentiableAt ℝ γ.extend x) (F : ℂ → ℂ)
+theorem goal1 {s : Set ℂ} (h : ∀ x ∈ Ioo 0 1, DifferentiableAt ℝ γ.extend x) (F : ℂ → ℂ)
     (hf : ∀ z ∈ s, HasDerivAt F (f z) z) (hint : PathIntegrable f γ)
     (himg : Set.range γ ⊆ s) :
     ∮ z in γ, f z = F b - F a := by
   rw [goal0]
   calc
   _ = (F ∘ γ.extend) 1 - (F ∘ γ.extend) 0 := by
-    rw [← intervalIntegral.integral_eq_sub_of_hasDerivAt ?_ hint]
+    rw [← intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ?_ ?_ ?_ hint]
+    · positivity
+    · apply ContinuousOn.comp (s := Icc 0 1) (t := s)
+      · exact HasDerivAt.continuousOn hf
+      · fun_prop
+      · rw [← γ.extend_range] at himg
+        intro _ _
+        apply himg
+        exact mem_range_self _
     intro x hx
     apply HasDerivAt.comp
     · apply hf
       apply himg
       aesop
     rw [hasDerivAt_deriv_iff]
-    aesop
+    grind
   _ = _ := by grind
 
 -- Piecewise C1 version, do as sum over pieces of differentiable version
@@ -337,15 +345,15 @@ theorem goal1' {s : Set ℂ} (h : γ.IsPiecewiseC1) (F : ℂ → ℂ)
     ext i
     refine goal1 f (δ i) (s := s) ?_ F hf ?_ ?_
     · intro x hx
-      specialize hnext i x hx
-      -- unfold δ
-      
-      sorry
+      specialize hnext i x <| mem_Icc_of_Ioo hx
+      apply DifferentiableWithinAt.differentiableAt (s := Ioo 0 1)
+      · exact (hnext.mono Ioo_subset_Icc_self).differentiableWithinAt (n := 1) (hn := by norm_num)
+      · exact (IsOpen.mem_nhds_iff isOpen_Ioo).mpr hx
     · apply hint.subpath
     · rintro x ⟨t, ht⟩
       apply himg
-
-      sorry
+      use (Icc.convexComb (pieces i.castSucc) (pieces i.succ)) t
+      exact ht
   _ = F (γ (pieces (Fin.last n))) - F (γ (pieces 0)) := sorry
   _ = _ := by
     congr 1
