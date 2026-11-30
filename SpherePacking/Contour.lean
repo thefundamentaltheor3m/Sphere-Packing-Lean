@@ -195,6 +195,32 @@ lemma Path.deriv_trans_of_two_inv_lt_of_lt_one {x : ℝ} (hx : 2⁻¹ < x) (hx' 
   · rw [deriv_comp_mul_left 2 (fun y ↦ τ.extend (y - 1)) x, deriv_comp_sub_const]
     simp
 
+lemma Path.extend_subpath {X : Type*} [TopologicalSpace X] {x y : X} (γ : Path x y) (t₀ t₁ : I)
+    {u : ℝ} (hu : u ∈ Icc 0 1) :
+    (γ.subpath t₀ t₁).extend u = γ.extend ((t₁ - t₀) * u + t₀) := by
+  rw [show (t₁ - t₀ : ℝ) * u + t₀ = Icc.convexComb t₀ t₁ ⟨u, hu⟩ by
+    simp only [Icc.coe_convexComb]; ring, γ.extend_extends', Path.extend_apply _ hu]
+  rfl
+
+lemma Path.deriv_extend_subpath {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {x y : F}
+    (γ : Path x y) (t₀ t₁ : I) {u : ℝ} (hu : u ∈ Ioo 0 1) :
+    deriv (γ.subpath t₀ t₁).extend u = (t₁ - t₀ : ℝ) • deriv γ.extend ((t₁ - t₀) * u + t₀) := by
+  rw [Filter.EventuallyEq.deriv_eq (f := fun v ↦ γ.extend ((t₁ - t₀) * v + t₀)),
+    deriv_comp_mul_left _ (fun v ↦ γ.extend (v + t₀)), deriv_comp_add_const]
+  filter_upwards [Ioo_mem_nhds hu.1 hu.2] with v hv using
+    γ.extend_subpath t₀ t₁ (Ioo_subset_Icc_self hv)
+
+theorem contourIntegral_subpath {x y : ℂ} (g : ℂ → E) (γ : Path x y) (t₀ t₁ : I) :
+    ∮ z in γ.subpath t₀ t₁, g z = ∫ t in t₀..t₁, deriv γ.extend t • g (γ.extend t) := by
+  have h := intervalIntegral.smul_integral_comp_mul_add (a := 0) (b := 1)
+    (fun t ↦ deriv γ.extend t • g (γ.extend t)) (t₁ - t₀ : ℝ) t₀
+  simp only [mul_zero, zero_add, mul_one, sub_add_cancel] at h
+  rw [← h, ← intervalIntegral.integral_smul]
+  refine intervalIntegral.integral_congr_uIoo fun u hu ↦ ?_
+  rw [uIoo_of_le zero_le_one] at hu
+  simp only [γ.deriv_extend_subpath t₀ t₁ hu, γ.extend_subpath t₀ t₁ (Ioo_subset_Icc_self hu),
+    smul_assoc]
+
 theorem contourIntegral_append (hγ : PathIntegrable f γ) (hτ : PathIntegrable f τ) :
     ∮ z in γ.trans τ, f z = (∮ z in γ, f z) + ∮ z in τ, f z := by
   rw [goal0, goal0, goal0, ← intervalIntegral.integral_add_adjacent_intervals (a := 0) (c := 1) (b := 2⁻¹)]
@@ -319,6 +345,8 @@ theorem goal1 {s : Set ℂ} (h : ∀ x ∈ Ioo 0 1, DifferentiableAt ℝ γ.exte
     grind
   _ = _ := by grind
 
+#check integral_image_eq_integral_abs_deriv_smul
+
 -- Piecewise C1 version, do as sum over pieces of differentiable version
 theorem goal1' {s : Set ℂ} (h : γ.IsPiecewiseC1) (F : ℂ → ℂ)
     (hf : ∀ z ∈ s, HasDerivAt F (f z) z) (hint : PathIntegrable f γ)
@@ -331,15 +359,11 @@ theorem goal1' {s : Set ℂ} (h : γ.IsPiecewiseC1) (F : ℂ → ℂ)
   calc
   _ = ∑ i : Fin n,
         ∫ (t : ℝ) in (pieces i.castSucc)..(pieces i.succ), (deriv γ.extend t) • f (γ.extend t) := by
-
-    sorry
-  _ = ∑ i : Fin n,
-        ∫ (u : ℝ) in 0..1, (deriv (δ i).extend u) • f (((δ i).extend) u) := by
-    congr 1
-    ext i
-    -- change of variables!
-    sorry
-  _ = ∑ i : Fin n, ∮ z in δ i, f z := rfl
+    -- induction n with
+    -- | zero => simp_all
+    -- | succ n ih =>
+      sorry
+  _ = ∑ i : Fin n, ∮ z in δ i, f z := by simp only [δ, contourIntegral_subpath]
   _ = ∑ i : Fin n, (F (γ (pieces i.succ)) - F (γ (pieces i.castSucc))) := by
     congr 1
     ext i
