@@ -14,10 +14,11 @@ import SpherePacking.ModularForms.Delta
 import SpherePacking.ModularForms.E2
 
 /-!
-# Bounding Functions with Polynomially-Growing Fourier Coefficients
+# Bounding a Fourier Expansion Divided by the Discriminant
 
-This file proves Lemma 7.4 of the blueprint: an upper bound on the ratio between a function whose
-Fourier coefficients grow polynomially and its discriminant.
+This file bounds the quotient by the discriminant of a function whose exponentially weighted
+Fourier coefficients are summable. Polynomial growth of the coefficients suffices for
+summability, yielding Lemma 7.4 of the blueprint.
 -/
 
 @[expose] public section
@@ -34,10 +35,12 @@ noncomputable def fouterm (coeff : ℤ → ℂ) (x : ℂ) (i : ℤ) : ℂ :=
 variable (z : ℍ) (hz : 1 / 2 < z.im)
 variable (c : ℤ → ℂ) (n₀ : ℤ) (hcn₀ : c n₀ ≠ 0)
 variable (hcsum : Summable fun i : ℕ ↦ fouterm c z (i + n₀))
+variable (hsum : Summable fun n : ℕ ↦ ‖c (n + n₀)‖ * rexp (-π * n / 2))
 variable (k : ℕ) (hpoly : c =O[atTop] fun n ↦ (n ^ k : ℝ))
 variable (f : ℍ → ℂ) (hf : ∀ x : ℍ, f x = ∑' n : ℕ, fouterm c x (n + n₀))
+variable (hfz : HasSum (fun n : ℕ ↦ fouterm c z (n + n₀)) (f z))
 
-/-- The constant in the bound `DivDiscBoundOfPolyFourierCoeff` on `‖f z / Δ z‖`. -/
+/-- The constant in the bound `DivDiscBoundOfSummableFourierCoeff` on `‖f z / Δ z‖`. -/
 noncomputable def DivDiscBound : ℝ :=
   (∑' n : ℕ, ‖c (n + n₀)‖ * rexp (-π * n / 2)) / ∏' n : ℕ+, (1 - rexp (-π * n)) ^ 24
 
@@ -84,12 +87,11 @@ private lemma summable_norm_mul_exp : Summable fun n : ℕ ↦ ‖c (n + n₀)�
     ← Real.exp_natCast_mul]
   ring_nf
 
-include hz hcsum hpoly in
-private lemma norm_tsum_fouterm_le : ‖∑' n : ℕ, fouterm c z (n + n₀)‖ ≤
+include hz hsum hfz in
+private lemma norm_le_fourier_bound : ‖f z‖ ≤
     rexp (-π * n₀ * z.im) * ∑' n : ℕ, ‖c (n + n₀)‖ * rexp (-π * n / 2) := by
   rw [← tsum_mul_left]
-  refine (norm_tsum_le_tsum_norm hcsum.norm).trans <| Summable.tsum_le_tsum (fun n ↦ ?_)
-    hcsum.norm ((summable_norm_mul_exp c n₀ k hpoly).mul_left _)
+  refine hfz.norm_le_of_bounded (hsum.mul_left _).hasSum fun n ↦ ?_
   have h : (π * I * ((n + n₀ : ℤ) : ℂ) * z).re = -π * n₀ * z.im + -π * n * z.im := by
     simp
     ring
@@ -117,10 +119,11 @@ private lemma le_norm_Δ :
 
 end aux
 
-include hz hcsum hpoly hf in
-/-- **Lemma 7.4** of the blueprint: if the Fourier coefficients of `f` grow polynomially, then
-`‖f z / Δ z‖` is bounded by a constant multiple of `exp (-π * (n₀ - 2) * z.im)`. -/
-theorem DivDiscBoundOfPolyFourierCoeff :
+include hz hsum hfz in
+/-- If the Fourier expansion of `f` at `z` has coefficients starting at `n₀` that are
+absolutely summable with weights `exp (-π * n / 2)`, then `‖f z / Δ z‖` is bounded by
+a constant multiple of `exp (-π * (n₀ - 2) * z.im)`. -/
+theorem DivDiscBoundOfSummableFourierCoeff :
     ‖f z / Δ z‖ ≤ DivDiscBound c n₀ * rexp (-π * (n₀ - 2) * z.im) := by
   have hP := tprod_one_sub_exp_pow_pos pi_pos
   have hE : rexp (-π * n₀ * z.im) = rexp (-π * (n₀ - 2) * z.im) * rexp (-2 * π * z.im) := by
@@ -129,18 +132,32 @@ theorem DivDiscBoundOfPolyFourierCoeff :
   calc ‖f z / Δ z‖
     _ ≤ rexp (-π * n₀ * z.im) * (∑' n : ℕ, ‖c (n + n₀)‖ * rexp (-π * n / 2)) /
         (rexp (-2 * π * z.im) * ∏' n : ℕ+, (1 - rexp (-π * n)) ^ 24) := by
-      rw [norm_div, hf]
+      rw [norm_div]
       gcongr
-      · exact norm_tsum_fouterm_le z hz c n₀ hcsum k hpoly
+      · exact norm_le_fourier_bound z hz c n₀ hsum f hfz
       · exact le_norm_Δ z hz
     _ = DivDiscBound c n₀ * rexp (-π * (n₀ - 2) * z.im) := by
       rw [DivDiscBound, hE]
       field_simp
 
+include hz hcsum hpoly hf in
+/-- **Lemma 7.4** of the blueprint: polynomial growth implies the weighted summability
+needed for `DivDiscBoundOfSummableFourierCoeff`. -/
+theorem DivDiscBoundOfPolyFourierCoeff :
+    ‖f z / Δ z‖ ≤ DivDiscBound c n₀ * rexp (-π * (n₀ - 2) * z.im) :=
+  DivDiscBoundOfSummableFourierCoeff z hz c n₀ (summable_norm_mul_exp c n₀ k hpoly) f
+    (by simpa only [hf z] using hcsum.hasSum)
+
+include hcn₀ hsum in
+/-- The bound is positive if the weighted coefficients are summable and the leading
+coefficient is nonzero. -/
+theorem DivDiscBound_pos_of_summable : 0 < DivDiscBound c n₀ :=
+  div_pos (hsum.tsum_pos (fun _ ↦ by positivity) 0 (by simpa using hcn₀))
+    (tprod_one_sub_exp_pow_pos pi_pos)
+
 include hpoly hcn₀ in
 theorem DivDiscBound_pos : 0 < DivDiscBound c n₀ :=
-  div_pos ((summable_norm_mul_exp c n₀ k hpoly).tsum_pos (fun _ ↦ by positivity) 0
-    (by simpa using hcn₀)) (tprod_one_sub_exp_pow_pos pi_pos)
+  DivDiscBound_pos_of_summable c n₀ hcn₀ (summable_norm_mul_exp c n₀ k hpoly)
 
 section sigma
 
