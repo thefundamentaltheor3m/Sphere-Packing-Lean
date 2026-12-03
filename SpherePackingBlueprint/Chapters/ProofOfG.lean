@@ -182,9 +182,9 @@ and multiplying by $`G(it) > 0` ({bpref "lemma:F-G-pos"}[]), (8.10) follows.
 Finally, we are ready to prove {bpref "thm:g"}[].
 
 *TODO (audit note): with the definitions of $`a` and $`b` used in this blueprint (and in the Lean
-code), the magic function is $`(\pi i/8640)a - (i/(240\pi))b`: for $`r > \sqrt{2}` one has
-$`a(r) = 4i \sin^2(\pi r^2/2)\int_0^\infty t^2\phi_0(i/t)e^{-\pi r^2 t}\,dt` and
-$`b(r) = -4i \sin^2(\pi r^2/2)\int_0^\infty \psi_I(it)e^{-\pi r^2 t}\,dt`
+code), the magic function is $`(\pi i/8640)a - (i/(240\pi))b`: for $`s > 2` one has
+$`a_\rad(s) = 4i \sin^2(\pi s/2)\int_0^\infty t^2\phi_0(i/t)e^{-\pi s t}\,dt` and
+$`b_\rad(s) = -4i \sin^2(\pi s/2)\int_0^\infty \psi_I(it)e^{-\pi s t}\,dt`
 ({bpref "prop:a-double-zeros"}[] and {bpref "prop:b-double-zeros"}[]), so only the minus
 combination produces the integrand $`A(t) < 0`. The Lean declaration `g` currently uses the plus
 sign and must be corrected accordingly.*
@@ -200,21 +200,22 @@ Note first that, by {bpref "prop:a-fourier"}[] and {bpref "prop:b-fourier"}[],
 $$`\widehat{g}=\frac{\pi\,i}{8640}\,a+\frac{i}{240\pi}\,b.`
 
 We prove that (5.5) holds. By {bpref "prop:a-double-zeros"}[] and {bpref "prop:b-double-zeros"}[],
-parametrising the contours by $`z = it`, we know that for $`r>\sqrt{2}`
-$$`a(r) = 4i\,\sin(\pi r^2/2)^2\int\limits_0^\infty t^2\,\phi_0(i/t)\,e^{-\pi r^2 t}\,dt, \qquad b(r) = -4i\,\sin(\pi r^2/2)^2\int\limits_0^\infty \psi_I(it)\,e^{-\pi r^2 t}\,dt,`
+parametrising the contours by $`z = it`, we know that for $`s>2`
+$$`a_\rad(s) = 4i\,\sin(\pi s/2)^2\int\limits_0^\infty t^2\,\phi_0(i/t)\,e^{-\pi s t}\,dt, \qquad b_\rad(s) = -4i\,\sin(\pi s/2)^2\int\limits_0^\infty \psi_I(it)\,e^{-\pi s t}\,dt,`
 and hence, since $`\frac{\pi i}{8640}\cdot 4i = -\frac{\pi}{2160}` and
-$`\frac{i}{240\pi}\cdot 4i = -\frac{\pi}{2160}\cdot\frac{36}{\pi^2}`,
-$$`g(r)=\frac{\pi}{2160}\,\sin(\pi r^2/2)^2\,\int\limits_0^\infty A(t)\,e^{-\pi r^2 t}\,dt \tag{8.16}`
+$`\frac{i}{240\pi}\cdot 4i = -\frac{\pi}{2160}\cdot\frac{36}{\pi^2}`, for $`x \in \R^8` with
+$`s = \|x\|^2 > 2`,
+$$`g(x)=\frac{\pi}{2160}\,\sin(\pi s/2)^2\,\int\limits_0^\infty A(t)\,e^{-\pi s t}\,dt \tag{8.16}`
 where $`A` is as in (8.1).
 From {bpref "prop:ineqA"}[] we know that $`A(t)<0` for $`t\in(0,\infty)`.
 Therefore identity (8.16) implies (5.5).
 
 Next, we prove (5.6). By {bpref "prop:a-another-integral"}[] and
 {bpref "prop:b-another-integral"}[] (which are valid on all of $`[0, \infty)`), the same
-bookkeeping gives, for $`r>0`,
-$$`\widehat{g}(r)=\frac{\pi}{2160}\,\sin(\pi r^2/2)^2\,\int\limits_0^\infty B(t)\,e^{-\pi r^2 t}\,dt \tag{8.17}`
+bookkeeping gives, for $`x \in \R^8` with $`s = \|x\|^2 > 0`,
+$$`\widehat{g}(x)=\frac{\pi}{2160}\,\sin(\pi s/2)^2\,\int\limits_0^\infty B(t)\,e^{-\pi s t}\,dt \tag{8.17}`
 where $`B` is as in (8.3), and $`B(t) > 0` for $`t \in (0, \infty)` by {bpref "prop:ineqB"}[].
-Hence $`\widehat{g}(r) \geq 0` for $`r > 0`, and $`\widehat{g}(0) = 1 > 0` by the computation
+Hence $`\widehat{g}(x) \geq 0` for $`x \neq 0`, and $`\widehat{g}(0) = 1 > 0` by the computation
 below.
 
 Finally, the property (5.7) readily follows from {bpref "prop:a0"}[] and {bpref "prop:b0"}[]:

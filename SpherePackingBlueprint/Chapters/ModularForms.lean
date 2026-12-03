@@ -437,7 +437,7 @@ $`H_{2}`, $`H_{3}`, and $`H_{4}` belong to $`M_2(\Gamma(2))`.
 
 :::proof "lemma:theta-modular"
 From {bpref "lemma:theta-slash-invariant"}[] and {bpref "lemma:theta-bounded-im-infty"}[], it
-remains ot prove that $`H_2`, $`H_3` and $`H_4` are holomorphic on $`\mathbb{H}`.
+remains to prove that $`H_2`, $`H_3` and $`H_4` are holomorphic on $`\mathbb{H}`.
 *TODO: fill in proof.*
 :::
 

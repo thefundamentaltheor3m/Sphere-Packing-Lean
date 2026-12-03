@@ -21,7 +21,7 @@ We will show in the section “Proof of {bpref "thm:g"}[]” that an appropriate
 functions $`a` and $`b` satisfies conditions (5.5)–(5.7).
 
 Both functions are defined as $`x \mapsto f(\|x\|^2)`, where $`f : \R \to \C` is a sum of six
-contour integrals of (quasi)modular forms against the Gaussian $`e^{\pi i r z}`. The programme of
+contour integrals of (quasi)modular forms against the Gaussian $`e^{\pi i s z}`. The programme of
 this section is as follows. Bounds on the relevant (quasi)modular forms (obtained from
 {bpref "lemma:mod-div-disc-bound"}[]) yield rapid decay of the integrals and their derivatives on
 $`[0, \infty)`; smoothness on a neighbourhood of $`[0,\infty)` follows by differentiation under the
@@ -29,6 +29,55 @@ integral sign; Schwartzness of $`a` and $`b` is then obtained from the smooth-cu
 {bpref "cor:schwartz-of-nonneg-decay"}[]. The eigenfunction properties (7.1) and (7.2) follow from
 the Fourier transform of the Gaussian ({bpref "lemma:Gaussian-Fourier"}[]) and the transformation
 laws of the integrands, and the double zeroes are exhibited by deforming contours.
+
+# Analytic continuation of Laplace transform
+
+The following proposition will be used to prove analytic continuation of $`a` and $`b`.
+
+:::proposition "prop:laplace-continuation"
+Let $`\psi:\mathbb{H}\to\mathbb{C}` where it is locally integrable on $`i\mathbb{R}_+`.
+Assume that there exists $`C>0` and $`a_k, b_k \in \mathbb{C}` for $`k = 0, 1, \dots, n` such
+that
+$$`\psi(it) = \sum_{k=0}^{n} a_k e^{2\pi k t} + t\sum_{k=0}^{n} b_k e^{2\pi k t} + O(e^{-Ct})\quad t\to\infty.`
+For $`\Re(s) > 2n`, define
+$$`W(s) = \int_0^\infty \psi(it) e^{-\pi s t} dt.`
+Then
+$$`W(s) = \sum_{k=0}^{n}\left(\frac{a_k}{\pi(s-2k)} + \frac{b_k}{\pi^2(s-2k)^2}\right) + \int_0^\infty \left(\psi(it) - \left(\sum_{k=0}^{n} a_k e^{2\pi k t} + t\sum_{k=0}^{n} b_k e^{2\pi k t}\right)\right) e^{-\pi s t} dt.`
+Moreover, the integral on the right hand side converges absolutely and is holomorphic in $`s` on
+the half-plane $`\Re(s) > -C/\pi`.
+Hence the right hand side provides a meromorphic continuation of $`W` to $`\Re(s) > -C/\pi`, with
+at most double poles at $`s = 2k` for $`k = 0, 1, \dots, n`.
+:::
+
+:::proof "prop:laplace-continuation"
+This is \[FGH, Proposition 2.1\]; we sketch the idea.
+Write $`P(t) := \sum_{k=0}^{n} a_k e^{2\pi k t} + t\sum_{k=0}^{n} b_k e^{2\pi k t}` for the main
+terms of the expansion, and split
+$$`\psi(it) = P(t) + \bigl(\psi(it) - P(t)\bigr).`
+For $`\Re(s) > 2n` both pieces are integrable against $`e^{-\pi s t}`, and the contribution of
+$`P` is computed term by term from the elementary integrals
+$$`\int_0^\infty e^{2\pi k t}\, e^{-\pi s t}\, dt = \frac{1}{\pi(s - 2k)}, \qquad \int_0^\infty t\, e^{2\pi k t}\, e^{-\pi s t}\, dt = \frac{1}{\pi^2(s - 2k)^2} \qquad (\Re(s) > 2k),`
+which gives the stated formula for $`W(s)`.
+
+For the remainder, the integrand $`\bigl(\psi(it) - P(t)\bigr) e^{-\pi s t}` is integrable near
+$`t = 0` for every $`s \in \C`, by local integrability of $`\psi` and boundedness of $`P` there,
+and is $`O(e^{-(C + \pi \Re(s)) t})` as $`t \to \infty`, which is integrable precisely when
+$`\Re(s) > -C/\pi`.
+These bounds are locally uniform in $`s`, so the integral converges absolutely and defines a
+holomorphic function on $`\Re(s) > -C/\pi` (by differentiation under the integral sign).
+The explicit sum is a rational function of $`s` with at most double poles at $`s = 2k`, so the
+right hand side is meromorphic on $`\Re(s) > -C/\pi` and agrees with $`W` on $`\Re(s) > 2n`.
+:::
+
+:::proposition "prop:sinsq-laplace-continuation"
+With the notation above, the function
+$$`U(s) := \sin^2\left(\frac{\pi s}{2}\right) W(s)`
+is holomorphic on $`\Re(s) > -C/\pi`.
+:::
+
+:::proof "prop:sinsq-laplace-continuation"
+The $`\sin^2` term cancels out poles in $`W(s)`.
+:::
 
 # The Integrands for *a*
 
@@ -65,14 +114,14 @@ write it as follows.
 
 :::definition "def:a-definition" (lean := "MagicFunction.a.RealIntegrals.a', MagicFunction.a.RadialFunctions.a") (uses := "def:phi4-phi2-phi0")
 Define $`a_{\rad} : \R \to \C` by
-$$`a_\rad(r) := I_1(r) + I_2(r) + I_3(r) + I_4(r) + I_5(r) + I_6(r) \tag{7.8}`
+$$`a_\rad(s) := I_1(s) + I_2(s) + I_3(s) + I_4(s) + I_5(s) + I_6(s) \tag{7.8}`
 where
-$$`I_1(r) := \int_{-1}^{-1 + i} \phi_0 \left(\frac{-1}{z+1}\right) (z + 1)^2 e^{\pi i r z} \dd z \tag{7.9}`
-$$`I_2(r) := \int_{-1 + i}^{i} \phi_0 \left(\frac{-1}{z+1}\right) (z + 1)^2 e^{\pi i r z} \dd z \tag{7.10}`
-$$`I_3(r) := \int_{1}^{1 + i} \phi_0 \left(\frac{-1}{z-1}\right) (z - 1)^2 e^{\pi i r z} \dd z \tag{7.11}`
-$$`I_4(r) := \int_{1 + i}^{i} \phi_0 \left(\frac{-1}{z-1}\right) (z - 1)^2 e^{\pi i r z} \dd z \tag{7.12}`
-$$`I_5(r) := -2 \int_{0}^{i} \phi_0 \left(\frac{-1}{z}\right) z^2 e^{\pi i r z} \dd z \tag{7.13}`
-$$`I_6(r) := 2 \int_{i}^{i\infty} \phi_0(z) e^{\pi i r z} \dd z \tag{7.14}`
+$$`I_1(s) := \int_{-1}^{-1 + i} \phi_0 \left(\frac{-1}{z+1}\right) (z + 1)^2 e^{\pi i s z} \dd z \tag{7.9}`
+$$`I_2(s) := \int_{-1 + i}^{i} \phi_0 \left(\frac{-1}{z+1}\right) (z + 1)^2 e^{\pi i s z} \dd z \tag{7.10}`
+$$`I_3(s) := \int_{1}^{1 + i} \phi_0 \left(\frac{-1}{z-1}\right) (z - 1)^2 e^{\pi i s z} \dd z \tag{7.11}`
+$$`I_4(s) := \int_{1 + i}^{i} \phi_0 \left(\frac{-1}{z-1}\right) (z - 1)^2 e^{\pi i s z} \dd z \tag{7.12}`
+$$`I_5(s) := -2 \int_{0}^{i} \phi_0 \left(\frac{-1}{z}\right) z^2 e^{\pi i s z} \dd z \tag{7.13}`
+$$`I_6(s) := 2 \int_{i}^{i\infty} \phi_0(z) e^{\pi i s z} \dd z \tag{7.14}`
 Here all the contours are chosen to be straight line segments.
 Now, define $`a(x) := a_{\rad}(\|x\|^2)` for $`x \in \R^8`.
 :::
@@ -183,67 +232,67 @@ $$`\begin{aligned} C_0 &= 9 \cdot 240^2 \cdot e^{\pi} \cdot \frac{E_4'(i/2)^{2}}
 # Decay of the Integrals Iⱼ
 
 :::lemma_ "lem:bound-I1-I3-I5" (lean := "MagicFunction.a.IntegralEstimates.I₁.I₁'_bounding, MagicFunction.a.IntegralEstimates.I₃.I₃'_bounding, MagicFunction.a.IntegralEstimates.I₅.I₅'_bounding") (uses := "def:a-definition, cor:phi0-bound")
-There exists $`C > 0` such that for all $`r \geq 0`,
-$$`|I_1(r)|, |I_3(r)|, |I_5(r)| \leq C \int_1^{\infty} e^{-2\pi s} \, e^{-\pi r / s} \, \dd s.`
+There exists $`C > 0` such that for all $`s \geq 0`,
+$$`|I_1(s)|, |I_3(s)|, |I_5(s)| \leq C \int_1^{\infty} e^{-2\pi u} \, e^{-\pi s / u} \, \dd u.`
 :::
 
 :::proof "lem:bound-I1-I3-I5"
-We only prove the bound for $`I_1(r)`, as the other two are similar.
+We only prove the bound for $`I_1(s)`, as the other two are similar.
 By the change of variable $`z = -1 + i t` for $`t \in [0,1]`, we have
-$$`I_1(r) = -i \int_0^1 \phi_0\left(\frac{-1}{i t}\right) t^2 e^{-\pi i r} \cdot e^{-\pi r t} \, \dd t.`
-With the change of variable $`s = 1 / t`, we get
-$$`I_1(r) = -i \int_1^{\infty} \phi_0(i s) \cdot s^{-4} \cdot e^{-\pi i r} \cdot e^{-\pi r / s} \, \dd s`
+$$`I_1(s) = -i \int_0^1 \phi_0\left(\frac{-1}{i t}\right) t^2 e^{-\pi i s} \cdot e^{-\pi s t} \, \dd t.`
+With the change of variable $`u = 1 / t`, we get
+$$`I_1(s) = -i \int_1^{\infty} \phi_0(i u) \cdot u^{-4} \cdot e^{-\pi i s} \cdot e^{-\pi s / u} \, \dd u`
 and, by the triangle inequality and monotonicity of the integral,
-$$`|I_1(r)| \leq \int_1^{\infty} |\phi_0(i s)| \cdot s^{-4} \cdot |e^{-\pi i r}| \cdot e^{-\pi r / s} \, \dd s \le \int_1^{\infty} |\phi_0(is)| \cdot e^{-\pi r / s} \, \dd s.`
+$$`|I_1(s)| \leq \int_1^{\infty} |\phi_0(i u)| \cdot u^{-4} \cdot |e^{-\pi i s}| \cdot e^{-\pi s / u} \, \dd u \le \int_1^{\infty} |\phi_0(iu)| \cdot e^{-\pi s / u} \, \dd u.`
 Now, {bpref "cor:phi0-bound"}[] shows
-$$`|I_1(r)| \leq C_0 \int_1^{\infty} e^{-2\pi s} \, e^{-\pi r / s} \, \dd s.`
+$$`|I_1(s)| \leq C_0 \int_1^{\infty} e^{-2\pi u} \, e^{-\pi s / u} \, \dd u.`
 :::
 
 For the integrals $`I_2`, $`I_4`, and $`I_6`, whose contours do not touch the real axis, the decay
 is exponential.
 
 :::lemma_ "lem:bound-I2-I4-I6" (lean := "MagicFunction.a.IntegralEstimates.I₂.I₂'_bounding, MagicFunction.a.IntegralEstimates.I₄.I₄'_bounding, MagicFunction.a.IntegralEstimates.I₆.I₆'_bounding") (uses := "def:a-definition, cor:phi0-bound")
-There exist $`C_1, C_2 > 0` such that for all $`r \geq 0`,
-$$`|I_2(r)|, |I_4(r)| \leq C_1 e^{-\pi r}`
+There exist $`C_1, C_2 > 0` such that for all $`s \geq 0`,
+$$`|I_2(s)|, |I_4(s)| \leq C_1 e^{-\pi s}`
 and
-$$`|I_6(r)| \leq C_2 \frac{e^{-\pi(r + 2)}}{r + 2}`
+$$`|I_6(s)| \leq C_2 \frac{e^{-\pi(s + 2)}}{s + 2}`
 :::
 
 :::proof "lem:bound-I2-I4-I6"
-For $`I_2(r)`, parametrize $`z` as $`z = t + i` for $`t \in [-1,0]`, and we have
-$$`I_2(r) = \int_{-1}^0 \phi_0\left(\frac{-1}{t + 1 + i}\right) (t + 1 + i)^2 e^{\pi i r t} e^{-\pi r} \, \dd t.`
+For $`I_2(s)`, parametrize $`z` as $`z = t + i` for $`t \in [-1,0]`, and we have
+$$`I_2(s) = \int_{-1}^0 \phi_0\left(\frac{-1}{t + 1 + i}\right) (t + 1 + i)^2 e^{\pi i s t} e^{-\pi s} \, \dd t.`
 Since the function $`z \mapsto \phi_0\left(\frac{-1}{z+1}\right) (z+1)^2` is holomorphic and
 bounded on the contour,
 there exists $`C > 0` such that $`|\phi_0\left(\frac{-1}{z+1}\right) (z + 1)^2| \leq C`, and the
 absolute value of the integral can be bounded by
-$$`|I_2(r)| \le \int_{-1}^{0} C e^{-\pi r} \, \dd t = C e^{-\pi r}.`
-The bound for $`I_4(r)` is similar.
-For $`I_6(r)`, parametrize $`z` as $`z = i t` for $`t \in [1, \infty)`, and we have
-$$`I_6(r) = 2 i \int_1^{\infty} \phi_0(i t) e^{-\pi r t} \, \dd t`
+$$`|I_2(s)| \le \int_{-1}^{0} C e^{-\pi s} \, \dd t = C e^{-\pi s}.`
+The bound for $`I_4(s)` is similar.
+For $`I_6(s)`, parametrize $`z` as $`z = i t` for $`t \in [1, \infty)`, and we have
+$$`I_6(s) = 2 i \int_1^{\infty} \phi_0(i t) e^{-\pi s t} \, \dd t`
 and the absolute value can be bounded as (using {bpref "cor:phi0-bound"}[])
-$$`|I_6(r)| \leq 2 \int_1^{\infty} |\phi_0(i t)| e^{-\pi r t} \, \dd t \leq 2C_0 \int_1^{\infty} e^{-2\pi t} e^{-\pi r t} \, \dd t = \frac{2C_0}{\pi} \frac{e^{-\pi (r + 2)}}{r + 2}.`
+$$`|I_6(s)| \leq 2 \int_1^{\infty} |\phi_0(i t)| e^{-\pi s t} \, \dd t \leq 2C_0 \int_1^{\infty} e^{-2\pi t} e^{-\pi s t} \, \dd t = \frac{2C_0}{\pi} \frac{e^{-\pi (s + 2)}}{s + 2}.`
 :::
 
 The bound appearing in {bpref "lem:bound-I1-I3-I5"}[] decays faster than any polynomial as
-$`r \to \infty`; this is a consequence of standard facts about the $`\Gamma` function. We state the
+$`s \to \infty`; this is a consequence of standard facts about the $`\Gamma` function. We state the
 lemma for an arbitrary exponent $`\alpha > 0`, so that it also applies (with $`\alpha = \pi`) to
 the analogous bounds for $`b` in {bpref "lemma:bound-J1-J3-J5"}[] below.
 
 :::lemma_ "lem:integral-bound"
 For all $`n \in \N` and $`\alpha > 0`, there exists a constant $`C'` such that for all
-$`r \geq 0`,
-$$`r^n \cdot \int_{1}^{\infty} e^{-\alpha s} \, e^{-\pi r /s} \, \dd s \leq C'`
+$`s \geq 0`,
+$$`s^n \cdot \int_{1}^{\infty} e^{-\alpha u} \, e^{-\pi s /u} \, \dd u \leq C'`
 :::
 
 :::proof "lem:integral-bound"
 Fix $`n \in \N`. We know there exists a constant $`C` such that for all $`x \geq 0`,
-$`\abs{x}^n \cdot \abs{e^{-\pi x}} \leq C`. In particular, for all $`r \geq 0` and $`s \geq 1`,
-$`r^n \cdot e^{-\pi r/s} \leq C s^n`. Hence, for all $`r \geq 0`, we can write
-$$`r^n \cdot \int_{1}^{\infty} e^{-\alpha s} \, e^{-\pi r /s} \, \dd{s} = \int_{1}^{\infty} e^{-\alpha s} \, \left(\abs{r}^n \cdot e^{-\pi r /s}\right) \, \dd{s} \leq C \int_{1}^{\infty} e^{-\alpha s} \, s^n \, \dd{s}`
+$`\abs{x}^n \cdot \abs{e^{-\pi x}} \leq C`. In particular, for all $`s \geq 0` and $`u \geq 1`,
+$`s^n \cdot e^{-\pi s/u} \leq C u^n`. Hence, for all $`s \geq 0`, we can write
+$$`s^n \cdot \int_{1}^{\infty} e^{-\alpha u} \, e^{-\pi s /u} \, \dd{u} = \int_{1}^{\infty} e^{-\alpha u} \, \left(\abs{s}^n \cdot e^{-\pi s /u}\right) \, \dd{u} \leq C \int_{1}^{\infty} e^{-\alpha u} \, u^n \, \dd{u}`
 The $`\Gamma` function is given by
-$$`\Gamma(x) = \int_{0}^{\infty} e^{-u} \, u^{x-1} \, \dd{u}`
-for all $`x > 0`. Hence, writing $`u = \alpha s` and using $`\Gamma(n+1) = n!`, we get
-$$`C \int_{1}^{\infty} e^{-\alpha s} \, s^n \, \dd{s} \leq C \int_{0}^{\infty} e^{-\alpha s} \, s^n \, \dd{s} = C \int_{0}^{\infty} \frac{1}{\alpha^{n+1}} e^{-u} \, u^n \, \dd{u} = \frac{C}{\alpha^{n+1}} \Gamma(n+1) = \frac{C \cdot n!}{\alpha^{n+1}}`
+$$`\Gamma(x) = \int_{0}^{\infty} e^{-v} \, v^{x-1} \, \dd{v}`
+for all $`x > 0`. Hence, writing $`v = \alpha u` and using $`\Gamma(n+1) = n!`, we get
+$$`C \int_{1}^{\infty} e^{-\alpha u} \, u^n \, \dd{u} \leq C \int_{0}^{\infty} e^{-\alpha u} \, u^n \, \dd{u} = C \int_{0}^{\infty} \frac{1}{\alpha^{n+1}} e^{-v} \, v^n \, \dd{v} = \frac{C}{\alpha^{n+1}} \Gamma(n+1) = \frac{C \cdot n!}{\alpha^{n+1}}`
 Defining $`C' := \frac{C \cdot n!}{\alpha^{n+1}}` finishes the proof.
 :::
 
@@ -253,23 +302,23 @@ Defining $`C' := \frac{C \cdot n!}{\alpha^{n+1}}` finishes the proof.
 The functions $`I_1, \ldots, I_5` are smooth on $`\R`, and $`I_6` is smooth on $`(-2, \infty)`.
 Moreover, for every $`j` and $`n`, the $`n`-th derivative $`I_j^{(n)}` is given by inserting the
 factor $`(\pi i z)^n` into the corresponding integrand, and consequently, for all $`k, n \in \N`
-there exists $`C` such that $`r^k\, |I_j^{(n)}(r)| \leq C` for all $`r \geq 0`.
+there exists $`C` such that $`s^k\, |I_j^{(n)}(s)| \leq C` for all $`s \geq 0`.
 :::
 
 :::proof "lem:Ij-smooth" (uses := "lem:bound-I1-I3-I5, lem:bound-I2-I4-I6, lem:integral-bound")
-Each $`I_j` is an integral of $`g_j(z)\, e^{\pi i r z}` over a fixed contour, with $`g_j`
+Each $`I_j` is an integral of $`g_j(z)\, e^{\pi i s z}` over a fixed contour, with $`g_j`
 holomorphic; formally, over the real parametrising variable. For $`j \leq 5` the contour is compact
-and the integrand, together with each of its $`r`-derivatives
-$`g_j(z) (\pi i z)^n e^{\pi i r z}`, is dominated locally uniformly in $`r` by an integrable
+and the integrand, together with each of its $`s`-derivatives
+$`g_j(z) (\pi i z)^n e^{\pi i s z}`, is dominated locally uniformly in $`s` by an integrable
 function; differentiation under the integral sign therefore applies repeatedly and yields
 smoothness on $`\R`. For $`I_6`, {bpref "cor:phi0-bound"}[] bounds the integrand by a multiple of
-$`e^{-\pi(r+2)t}` on the contour $`z = it`, $`t \geq 1`; this is integrable precisely when
-$`r > -2`, and dominates all $`r`-derivatives locally uniformly on $`(-2, \infty)`, giving
-smoothness there. (For $`r \leq -2` the integral defining $`I_6` diverges; this is what makes the
+$`e^{-\pi(s+2)t}` on the contour $`z = it`, $`t \geq 1`; this is integrable precisely when
+$`s > -2`, and dominates all $`s`-derivatives locally uniformly on $`(-2, \infty)`, giving
+smoothness there. (For $`s \leq -2` the integral defining $`I_6` diverges; this is what makes the
 cutoff of {bpref "cor:schwartz-of-nonneg-decay"}[] necessary.)
 
 For the derivative bounds on $`[0, \infty)`: the extra factor $`(\pi i z)^n` is bounded on the
-compact contours, and on the unbounded contours (after the substitution $`s = 1/t` in the case of
+compact contours, and on the unbounded contours (after the substitution $`u = 1/t` in the case of
 $`I_1, I_3, I_5`) contributes a factor bounded by $`(\pi\sqrt{2})^n` resp. a polynomial in $`t`,
 which is absorbed by the exponential decay of the integrand. The bounds of
 {bpref "lem:bound-I1-I3-I5"}[] and {bpref "lem:bound-I2-I4-I6"}[] therefore hold, with adjusted
@@ -278,8 +327,8 @@ rapid decay.
 :::
 
 The functions $`I_j` are *not* Schwartz functions on $`\R`: the bounds above degrade into
-exponential *growth* as $`r \to -\infty`, and $`I_6` is not even defined by a convergent integral
-for $`r \leq -2`. This is harmless: $`a(x) = a_\rad(\|x\|^2)` only sees $`a_\rad` on
+exponential *growth* as $`s \to -\infty`, and $`I_6` is not even defined by a convergent integral
+for $`s \leq -2`. This is harmless: $`a(x) = a_\rad(\|x\|^2)` only sees $`a_\rad` on
 $`[0, \infty)`, and {bpref "lem:Ij-smooth"}[] shows that $`a_\rad` satisfies the hypotheses of
 {bpref "cor:schwartz-of-nonneg-decay"}[] with $`\theta = -2`.
 
@@ -402,86 +451,119 @@ For the second estimate, by (7.7), (7.16), and (7.17), we have
 $$`\left|\phi_0\left(\frac{i}{t}\right)\right| \le |\phi_0(it)| + \frac{12}{\pi t} |\phi_{-2}(it)| + \frac{36}{\pi^2 t^2} |\phi_{-4}(it)| \le C_0 e^{-2 \pi t} + \frac{12}{\pi t} \cdot C_{-2} + \frac{36}{\pi^2 t^2} \cdot C_{-4} e^{2 \pi t} = O(t^{-2}e^{2 \pi t}).`
 :::
 
-In particular, fix a vertical strip $`x_1 \leq \Re z \leq x_2` and let $`r > 2`. By (7.7),
+In particular, fix a vertical strip $`x_1 \leq \Re z \leq x_2` and let $`s > 2`. By (7.7),
 $`\phi_0(-1/z)\, z^2 = z^2 \phi_0(z) - \frac{12 i}{\pi} z\, \phi_{-2}(z) - \frac{36}{\pi^2}\phi_{-4}(z)`,
 and on the strip $`|z|` is bounded by a multiple of $`\Im z` when $`\Im z \geq 1`. Hence there is a
 constant $`C`, depending on $`x_1` and $`x_2`, such that the integrand
-$`\phi_0(-1/z)\, z^2\, e^{\pi i r z}` is bounded by $`C e^{\pi (2 - r)\Im z}` for $`\Im z \geq 1`
+$`\phi_0(-1/z)\, z^2\, e^{\pi i s z}` is bounded by $`C e^{\pi (2 - s)\Im z}` for $`\Im z \geq 1`
 and $`x_1 \leq \Re z \leq x_2`. So it tends to $`0` as $`\Im(z) \to \infty`, uniformly on the
 strip, and is integrable on vertical rays in the strip; the same applies to its translates by
 $`\pm 1`. The bound is *not* uniform in $`\Re z` over all of $`\C` (the factor $`z^2` grows along
 horizontal lines), which is why {bpref "lem:CG-unbounded"}[] is stated for a fixed strip. This
 provides the hypotheses of {bpref "lem:CG-unbounded"}[] in the following proof, applied to the
 strips $`-1 \leq \Re z \leq 0` and $`0 \leq \Re z \leq 1` with $`y = 1`. (In
-the radial variable, these are inputs of the form $`r = \|x\|^2 > 2`, i.e. $`\|x\| > \sqrt 2`.)
+the radial variable, these are inputs of the form $`s = \|x\|^2 > 2`, i.e. $`\|x\| > \sqrt 2`.)
 
 :::proposition "prop:a-double-zeros" (uses := "cor:phi0-near-0-infty, def:a-definition, cor:disc-nonvanishing, lem:CG-unbounded")
-For $`r>\sqrt{2}` we can express $`a(r)` in the following form
-$$`a(r)=-4\sin(\pi r^2/2)^2\,\int\limits_{0}^{i\infty}\phi_0\Big(\frac{-1}{z}\Big)\,z^2\,e^{\pi i r^2 \,z}\,dz. \tag{7.22}`
+For $`s>2` we can express $`a_\rad(s)` in the following form
+$$`a_\rad(s)=4i\sin(\pi s/2)^2\,\int\limits_{0}^{\infty}\phi_0\Big(\frac{i}{t}\Big)\,t^2\,e^{-\pi s \,t}\,dt. \tag{7.22}`
 :::
 
 :::proof "prop:a-double-zeros"
-We denote the right hand side of (7.22) by $`d(r)`.
-Convergence of the integral for $`r > \sqrt{2}` follows from {bpref "cor:phi0-near-0-infty"}[].
-Writing $`-4\sin(\pi r^2/2)^2 = e^{\pi i r^2} - 2 + e^{-\pi i r^2}` and absorbing the exponentials
+We denote the right hand side of (7.22) by $`d(s)`.
+Convergence of the integral for $`s > 2` follows from {bpref "cor:phi0-near-0-infty"}[].
+Writing $`-4\sin(\pi s/2)^2 = e^{\pi i s} - 2 + e^{-\pi i s}` and absorbing the exponentials
 into shifts $`z \mapsto z \pm 1` of the integration variable, we can write
-$$`\begin{aligned} d(r)=&\int\limits_{-1}^{i\infty-1}\phi_0\Big(\frac{-1}{z+1}\Big)\,(z+1)^2\,e^{\pi i r^2 \,z}\,dz- 2\int\limits_{0}^{i\infty}\phi_0\Big(\frac{-1}{z}\Big)\,z^2\,e^{\pi i r^2 \,z}\,dz\\ +&\int\limits_{1}^{i\infty+1}\phi_0\Big(\frac{-1}{z-1}\Big)\,(z-1)^2\,e^{\pi i r^2 \,z}\,dz. \end{aligned}`
-From (7.7) we deduce that if $`r>\sqrt{2}` then
-$`\phi_0\Big(\frac{-1}{z}\Big)\,z^2\,e^{\pi i r^2 \,z}\to 0` as $`\Im(z)\to\infty`, uniformly for
+$$`\begin{aligned} d(s)=&\int\limits_{-1}^{i\infty-1}\phi_0\Big(\frac{-1}{z+1}\Big)\,(z+1)^2\,e^{\pi i s \,z}\,dz- 2\int\limits_{0}^{i\infty}\phi_0\Big(\frac{-1}{z}\Big)\,z^2\,e^{\pi i s \,z}\,dz\\ +&\int\limits_{1}^{i\infty+1}\phi_0\Big(\frac{-1}{z-1}\Big)\,(z-1)^2\,e^{\pi i s \,z}\,dz. \end{aligned}`
+From (7.7) we deduce that if $`s>2` then
+$`\phi_0\Big(\frac{-1}{z}\Big)\,z^2\,e^{\pi i s \,z}\to 0` as $`\Im(z)\to\infty`, uniformly for
 $`\Re z` in any bounded interval. Therefore, we
 can deform the paths of integration by {bpref "lem:CG-unbounded"}[]
 and rewrite
-$$`\begin{aligned} d(r)=&\int\limits_{-1}^{i}\phi_0\Big(\frac{-1}{z+1}\Big)\,(z+1)^2\,e^{\pi i r^2 \,z}\,dz +\int\limits_{i}^{i\infty}\phi_0\Big(\frac{-1}{z+1}\Big)\,(z+1)^2\,e^{\pi i r^2 \,z}\,dz\\ -2&\int\limits_{0}^{i}\phi_0\Big(\frac{-1}{z}\Big)\,z^2\,e^{\pi i r^2 \,z}\,dz -2\int\limits_{i}^{i\infty}\phi_0\Big(\frac{-1}{z}\Big)\,z^2\,e^{\pi i r^2 \,z}\,dz\\ +&\int\limits_{1}^{i}\phi_0\Big(\frac{-1}{z-1}\Big)\,(z-1)^2\,e^{\pi i r^2 \,z}\,dz +\int\limits_{i}^{i\infty}\phi_0\Big(\frac{-1}{z-1}\Big)\,(z-1)^2\,e^{\pi i r^2 \,z}\,dz. \end{aligned}`
+$$`\begin{aligned} d(s)=&\int\limits_{-1}^{i}\phi_0\Big(\frac{-1}{z+1}\Big)\,(z+1)^2\,e^{\pi i s \,z}\,dz +\int\limits_{i}^{i\infty}\phi_0\Big(\frac{-1}{z+1}\Big)\,(z+1)^2\,e^{\pi i s \,z}\,dz\\ -2&\int\limits_{0}^{i}\phi_0\Big(\frac{-1}{z}\Big)\,z^2\,e^{\pi i s \,z}\,dz -2\int\limits_{i}^{i\infty}\phi_0\Big(\frac{-1}{z}\Big)\,z^2\,e^{\pi i s \,z}\,dz\\ +&\int\limits_{1}^{i}\phi_0\Big(\frac{-1}{z-1}\Big)\,(z-1)^2\,e^{\pi i s \,z}\,dz +\int\limits_{i}^{i\infty}\phi_0\Big(\frac{-1}{z-1}\Big)\,(z-1)^2\,e^{\pi i s \,z}\,dz. \end{aligned}`
 Now from (7.7) we find
 $$`\begin{aligned}&\phi_0\Big(\frac{-1}{z+1}\Big)\,(z+1)^2-2\phi_0\Big(\frac{-1}{z}\Big)\,z^2+ \phi_0\Big(\frac{-1}{z-1}\Big)\,(z-1)^2=\\ &\phi_0(z+1)\,(z+1)^2-2\phi_0(z)\,z^2+\phi_0(z-1)\,(z-1)^2\\ &-\frac{12i}{\pi}\,\Big(\phi_{-2}(z+1)\,(z+1)-2\phi_{-2}(z)\,z+\phi_{-2}(z-1)\,(z-1)\Big)\\ &-\frac{36}{\pi^2}\Big(\phi_{-4}(z+1)-2\phi_{-4}(z)+\phi_{-4}(z-1)\Big)=\\ &2\phi_0(z), \end{aligned}`
 using the $`1`-periodicity of $`\phi_0`, $`\phi_{-2}`, $`\phi_{-4}`. Thus, we obtain
-$$`\begin{aligned} d(r)=&\int\limits_{-1}^{i}\phi_0\Big(\frac{-1}{z+1}\Big)\,(z+1)^2\,e^{\pi i r^2 \,z}\,dz -2\int\limits_{0}^{i}\phi_0\Big(\frac{-1}{z}\Big)\,z^2\,e^{\pi i r^2 \,z}\,dz\\ +&\int\limits_{1}^{i}\phi_0\Big(\frac{-1}{z-1}\Big)\,(z-1)^2\,e^{\pi i r^2 \,z}\,dz +2\int\limits_{i}^{i\infty}\phi_0(z)\,e^{\pi i r^2 \,z}\,dz=a(r). \end{aligned}`
+$$`\begin{aligned} d(s)=&\int\limits_{-1}^{i}\phi_0\Big(\frac{-1}{z+1}\Big)\,(z+1)^2\,e^{\pi i s \,z}\,dz -2\int\limits_{0}^{i}\phi_0\Big(\frac{-1}{z}\Big)\,z^2\,e^{\pi i s \,z}\,dz\\ +&\int\limits_{1}^{i}\phi_0\Big(\frac{-1}{z-1}\Big)\,(z-1)^2\,e^{\pi i s \,z}\,dz +2\int\limits_{i}^{i\infty}\phi_0(z)\,e^{\pi i s \,z}\,dz=a_\rad(s). \end{aligned}`
 This finishes the proof.
 :::
 
-The factor $`\sin(\pi r^2/2)^2` vanishes to second order at $`r = \sqrt{2n}` for every integer
-$`n`, so {bpref "prop:a-double-zeros"}[] exhibits the required double zeroes of $`a` at all
-$`\Lambda_8`-vectors of length greater than $`\sqrt 2`.
+The factor $`\sin(\pi s/2)^2` vanishes to second order at $`s = 2n` for every integer $`n`. Since
+$`a(x) = a_\rad(\|x\|^2)` and every $`\Lambda_8`-vector $`x` has $`\|x\|^2 = 2n` for some
+$`n \in \N_{\geq 0}`, {bpref "prop:a-double-zeros"}[] exhibits the required double zeroes of $`a`
+at all $`\Lambda_8`-vectors of length greater than $`\sqrt 2`.
 
 # Special Values of *a*
 
 Finally, we find another convenient integral representation for $`a` and compute the value of
 $`a` at $`0`.
 
-:::proposition "prop:a-another-integral" (uses := "prop:a-double-zeros, def:phi4-phi2-phi0, lemma:phi0-transform, def:a-definition")
-For $`r\geq0` we have
-$$`\begin{aligned}a(r)=&4i\,\sin(\pi r^2/2)^2\,\Bigg(\frac{36}{\pi^3\,(r^2-2)}-\frac{8640}{\pi^3\,r^4}+\frac{18144}{\pi^3\,r^2}\\ +&\int\limits_0^\infty\,\left(t^2\,\phi_0\Big(\frac{i}{t}\Big)-\frac{36}{\pi^2}\,e^{2\pi t}+\frac{8640}{\pi}\,t-\frac{18144}{\pi^2}\right)\,e^{-\pi r^2 t}\,dt \Bigg) .\end{aligned} \tag{7.23}`
-The integral converges absolutely for all $`r\in\R_{\geq 0}`.
+:::lemma_ "lemma:phi0-asymptotic" (uses := "lemma:phi0-transform, cor:phi0-bound, lemma:mod-div-disc-bound, lemma:poly-growth-mul, lemma:Ek-Fourier, thm:ramanujan-formula, def:disc-definition")
+We have
+$$`\phi_0(i/t)\,t^2=\frac{36}{\pi^2}\,e^{2 \pi t}-\frac{8640}{\pi}\,t+\frac{18144}{\pi^2}+O(t^2\,e^{-2\pi t})\quad\text{as}\;t\to\infty. \tag{7.23}`
+:::
+
+:::proof "lemma:phi0-asymptotic"
+Putting $`z = it` in (7.7) and multiplying by $`t^2` gives
+$$`t^2\,\phi_0(i/t) = t^2\,\phi_0(it) - \frac{12}{\pi}\,t\,\phi_{-2}(it) + \frac{36}{\pi^2}\,\phi_{-4}(it).`
+Write $`q = e^{2\pi i z}`. From $`E_4 = 1 + 240 q + O(q^2)` ({bpref "lemma:Ek-Fourier"}[]),
+$`E_2 E_4 - E_6 = 720 q + O(q^2)` (Ramanujan's formula (6.37)) and
+$`\Delta = q - 24 q^2 + O(q^3)` (the product formula (6.4)), the numerators
+$$`E_4^2 - (q^{-1} + 504)\,\Delta \qquad\text{and}\qquad E_4(E_2E_4 - E_6) - 720\,\Delta`
+of $`\phi_{-4} - q^{-1} - 504` and $`\phi_{-2} - 720` are both $`O(q^2)`, i.e. have $`n_0 \geq 4`
+in the convention of {bpref "lemma:mod-div-disc-bound"}[], and their Fourier coefficients grow
+polynomially by {bpref "lemma:poly-growth-mul"}[]. {bpref "lemma:mod-div-disc-bound"}[] therefore
+gives
+$$`\phi_{-4}(it) = e^{2\pi t} + 504 + O(e^{-2\pi t}), \qquad \phi_{-2}(it) = 720 + O(e^{-2\pi t}) \qquad\text{as } t \to \infty,`
+and $`\phi_0(it) = O(e^{-2\pi t})` by {bpref "cor:phi0-bound"}[]. Substituting, we get
+$$`t^2\,\phi_0(i/t) = \frac{36}{\pi^2}\,e^{2\pi t} + \frac{36 \cdot 504}{\pi^2} - \frac{12 \cdot 720}{\pi}\,t + O(t^2\,e^{-2\pi t}),`
+which is (7.23).
+:::
+
+:::proposition "prop:a-another-integral" (uses := "prop:a-double-zeros, def:a-definition, lemma:phi0-asymptotic, prop:laplace-continuation, prop:sinsq-laplace-continuation, cor:phi0-near-0-infty")
+For $`s\geq0` we have
+$$`\begin{aligned}a_\rad(s)=&4i\,\sin(\pi s/2)^2\,\Bigg(\frac{36}{\pi^3\,(s-2)}-\frac{8640}{\pi^3\,s^2}+\frac{18144}{\pi^3\,s}\\ +&\int\limits_0^\infty\,\left(t^2\,\phi_0\Big(\frac{i}{t}\Big)-\frac{36}{\pi^2}\,e^{2\pi t}+\frac{8640}{\pi}\,t-\frac{18144}{\pi^2}\right)\,e^{-\pi s t}\,dt \Bigg) .\end{aligned} \tag{7.24}`
+The integral converges absolutely for all $`s\in\R_{\geq 0}`.
 :::
 
 :::proof "prop:a-another-integral"
-Suppose that $`r>\sqrt{2}`. Then by {bpref "prop:a-double-zeros"}[]
-$$`a(r)=4i\,\sin(\pi r^2/2)^2\,\int\limits_{0}^{\infty}\phi_0(i/t)\,t^2\,e^{-\pi r^2 t}\,dt.`
-From (7.7) we obtain
-$$`\phi_0(i/t)\,t^2=\frac{36}{\pi^2}\,e^{2 \pi t}-\frac{8640}{\pi}\,t+\frac{18144}{\pi^2}+O(t^2\,e^{-2\pi t})\quad\text{as}\;t\to\infty. \tag{7.24}`
-For $`r>\sqrt{2}` we have
-$$`\int\limits_0^\infty \left(\frac{36}{\pi^2}\,e^{2 \pi t}-\frac{8640}{\pi}\,t+\frac{18144}{\pi^2}\right)\,e^{-\pi r^2 t}\,dt =\frac{36}{\pi^3\,(r^2-2)}-\frac{8640}{\pi^3\,r^4}+\frac{18144}{\pi^3\,r^2}.`
-Therefore, the identity (7.23) holds for $`r>\sqrt{2}`.
+We apply {bpref "prop:laplace-continuation"}[] to the function $`\psi(z) := -z^2\,\phi_0(-1/z)`, for
+which $`\psi(it) = t^2\,\phi_0(i/t)`.
+By (7.20), $`\psi(it) = O(t^2 e^{-2\pi/t})` as $`t \to 0`, so $`\psi` is integrable on
+$`i(0, b]` for every $`b > 0`.
+By the asymptotic expansion (7.23) of {bpref "lemma:phi0-asymptotic"}[], the hypotheses of
+{bpref "prop:laplace-continuation"}[] hold with $`n = 1`, coefficients
+$$`a_0 = \frac{18144}{\pi^2}, \qquad a_1 = \frac{36}{\pi^2}, \qquad b_0 = -\frac{8640}{\pi}, \qquad b_1 = 0,`
+and any $`0 < C < 2\pi`. The proposition shows that, for $`s > 2`,
+$$`\begin{aligned} \int\limits_{0}^{\infty}\phi_0\Big(\frac{i}{t}\Big)\,t^2\,e^{-\pi s t}\,dt =&\frac{36}{\pi^3\,(s-2)}-\frac{8640}{\pi^3\,s^2}+\frac{18144}{\pi^3\,s}\\ +&\int\limits_0^\infty\,\left(t^2\,\phi_0\Big(\frac{i}{t}\Big)-\frac{36}{\pi^2}\,e^{2\pi t}+\frac{8640}{\pi}\,t-\frac{18144}{\pi^2}\right)\,e^{-\pi s t}\,dt, \end{aligned}`
+and that the integral on the right hand side converges absolutely and is holomorphic in $`s` for
+$`\Re(s) > -C/\pi`; as $`C < 2\pi` was arbitrary, this holds for $`\Re(s) > -2`, in particular for
+all $`s \in \R_{\geq 0}`.
+Combining this with {bpref "prop:a-double-zeros"}[], the identity (7.24) holds for $`s>2`.
 
-On the other hand, from the definition (7.8) we see that $`a(r)` is analytic in some neighborhood
-of $`[0,\infty)`. The asymptotic expansion (7.24) implies that the right hand side of (7.23) is
-also analytic in some neighborhood of $`[0,\infty)`. Hence, by the identity principle for analytic
-functions, the
-identity (7.23) holds on the whole interval $`[0,\infty)`. This finishes the proof of the
-proposition.
+On the other hand, from the definition (7.8) we see that $`a_\rad(s)` is analytic in some
+neighborhood of $`[0,\infty)`.
+The expression in parentheses in (7.24) is the meromorphic continuation of
+$`W(s) = \int_0^\infty \phi_0(i/t)\,t^2\,e^{-\pi s t}\,dt` given by
+{bpref "prop:laplace-continuation"}[], so the right hand side of (7.24) is $`4i\,U(s)` in the
+notation of {bpref "prop:sinsq-laplace-continuation"}[]. By that proposition it is holomorphic on
+$`\Re(s) > -2`, and in particular analytic in some neighborhood of $`[0,\infty)`. Hence, by the
+identity principle for analytic functions, the identity (7.24) holds on the whole interval
+$`[0,\infty)`. This finishes the proof of the proposition.
 :::
 
-From the identity (7.23) we see that the values $`a(r)` are in $`i\R` for all
-$`r\in\R_{\geq0}`.
+From the identity (7.24) we see that the values $`a_\rad(s)` are in $`i\R` for all
+$`s\in\R_{\geq0}`.
 
 :::proposition "prop:a0" (lean := "MagicFunction.a.SpecialValues.a_zero") (uses := "prop:a-another-integral")
 We have $`a(0) = \frac{-8640\, i}{\pi}`.
 :::
 
 :::proof "prop:a0"
-As $`r \to 0`, the factor $`\sin(\pi r^2/2)^2` vanishes to order $`r^4`; the only term inside the
-parentheses of (7.23) that blows up at that order is $`-\frac{8640}{\pi^3 r^4}`. Hence
-$$`a(0) = \lim_{r \to 0} 4i\left(\frac{\pi r^2}{2}\right)^2 \cdot \left(-\frac{8640}{\pi^3 r^4}\right) = \frac{-8640\, i}{\pi}.`
+We have $`a(0) = a_\rad(0)`. As $`s \to 0`, the factor $`\sin(\pi s/2)^2` vanishes to order
+$`s^2`; the only term inside the parentheses of (7.24) that blows up at that order is
+$`-\frac{8640}{\pi^3 s^2}`. Hence
+$$`a(0) = a_\rad(0) = \lim_{s \to 0} 4i\left(\frac{\pi s}{2}\right)^2 \cdot \left(-\frac{8640}{\pi^3 s^2}\right) = \frac{-8640\, i}{\pi}.`
 :::
 
 # The Integrands for *b*
@@ -587,14 +669,14 @@ the Lean statements `perm_J₅ : 𝓕 J₅ = -J₆` and `b_zero : b 0 = 0`, as w
 
 :::definition "def:b-definition" (lean := "MagicFunction.b.RealIntegrals.b', MagicFunction.b.RadialFunctions.b") (uses := "def:psiI-psiT-psiS")
 Define $`b_\rad : \R \to \C` by
-$$`b_\rad(r) := J_1(r) + J_2(r) + J_3(r) + J_4(r) + J_5(r) + J_6(r) \tag{7.43}`
-where for $`r \in \R`,
-$$`J_1(r) := \int_{-1}^{-1 + i} \psi_T(z) e^{\pi i r z} \, \dd z, \tag{7.44}`
-$$`J_2(r) := \int_{-1 + i}^{i} \psi_T(z) e^{\pi i r z} \, \dd z, \tag{7.45}`
-$$`J_3(r) := \int_{1}^{1 + i} \psi_T(z) e^{\pi i r z} \, \dd z, \tag{7.46}`
-$$`J_4(r) := \int_{1 + i}^{i} \psi_T(z) e^{\pi i r z} \, \dd z, \tag{7.47}`
-$$`J_5(r) := -2 \int_{0}^{i} \psi_I(z) e^{\pi i r z} \, \dd z, \tag{7.48}`
-$$`J_6(r) := -2 \int_{i}^{i \infty} \psi_S(z) e^{\pi i r z} \, \dd z. \tag{7.49}`
+$$`b_\rad(s) := J_1(s) + J_2(s) + J_3(s) + J_4(s) + J_5(s) + J_6(s) \tag{7.43}`
+where for $`s \in \R`,
+$$`J_1(s) := \int_{-1}^{-1 + i} \psi_T(z) e^{\pi i s z} \, \dd z, \tag{7.44}`
+$$`J_2(s) := \int_{-1 + i}^{i} \psi_T(z) e^{\pi i s z} \, \dd z, \tag{7.45}`
+$$`J_3(s) := \int_{1}^{1 + i} \psi_T(z) e^{\pi i s z} \, \dd z, \tag{7.46}`
+$$`J_4(s) := \int_{1 + i}^{i} \psi_T(z) e^{\pi i s z} \, \dd z, \tag{7.47}`
+$$`J_5(s) := -2 \int_{0}^{i} \psi_I(z) e^{\pi i s z} \, \dd z, \tag{7.48}`
+$$`J_6(s) := -2 \int_{i}^{i \infty} \psi_S(z) e^{\pi i s z} \, \dd z. \tag{7.49}`
 Here all the contours are straight line segments.
 Then we define $`b : \R^8 \to \C` by $`b(x) := b_\rad(\|x\|^2)`.
 :::
@@ -602,7 +684,7 @@ Then we define $`b : \R^8 \to \C` by $`b(x) := b_\rad(\|x\|^2)`.
 By {bpref "lemma:psi-slash-relations"}[], the integrands of $`J_1, \ldots, J_5` can be rewritten in
 a form exactly parallel to those of $`I_1, \ldots, I_5`, with $`\psi_S` playing the role of
 $`\phi_0`:
-$$`\begin{aligned} J_1(r) &= \int_{-1}^{-1 + i} \psi_S\!\left(\frac{-1}{z + 1}\right) (z + 1)^2\, e^{\pi i r z} \, \dd z, & J_3(r) &= \int_{1}^{1 + i} \psi_S\!\left(\frac{-1}{z - 1}\right) (z - 1)^2\, e^{\pi i r z} \, \dd z, \\ J_2(r) &= \int_{-1 + i}^{i} \psi_S\!\left(\frac{-1}{z + 1}\right) (z + 1)^2\, e^{\pi i r z} \, \dd z, & J_4(r) &= \int_{1 + i}^{i} \psi_S\!\left(\frac{-1}{z - 1}\right) (z - 1)^2\, e^{\pi i r z} \, \dd z, \\ J_5(r) &= -2\int_{0}^{i} \psi_S\!\left(\frac{-1}{z}\right) z^2\, e^{\pi i r z} \, \dd z. \end{aligned} \tag{7.50}`
+$$`\begin{aligned} J_1(s) &= \int_{-1}^{-1 + i} \psi_S\!\left(\frac{-1}{z + 1}\right) (z + 1)^2\, e^{\pi i s z} \, \dd z, & J_3(s) &= \int_{1}^{1 + i} \psi_S\!\left(\frac{-1}{z - 1}\right) (z - 1)^2\, e^{\pi i s z} \, \dd z, \\ J_2(s) &= \int_{-1 + i}^{i} \psi_S\!\left(\frac{-1}{z + 1}\right) (z + 1)^2\, e^{\pi i s z} \, \dd z, & J_4(s) &= \int_{1 + i}^{i} \psi_S\!\left(\frac{-1}{z - 1}\right) (z - 1)^2\, e^{\pi i s z} \, \dd z, \\ J_5(s) &= -2\int_{0}^{i} \psi_S\!\left(\frac{-1}{z}\right) z^2\, e^{\pi i s z} \, \dd z. \end{aligned} \tag{7.50}`
 The proofs of the analytic properties of $`b` below follow those for $`a` with these expressions in
 place of the $`\phi_0`-integrands; we record the statements and indicate only the differences.
 
@@ -628,32 +710,32 @@ $`\psi_T` and $`\psi_S` have $`n_0 = 0`, $`0` and $`3` respectively, which gives
 :::
 
 :::lemma_ "lemma:bound-J1-J3-J5" (uses := "def:b-definition, lemma:psi-bound, lemma:psi-slash-relations")
-There exists a constant $`C > 0` such that for all $`r \geq 0`,
-$$`|J_1(r)|, |J_3(r)|, |J_5(r)| \le C \int_1^{\infty} e^{-\pi s}\, e^{-\pi r / s}\, \dd s.`
+There exists a constant $`C > 0` such that for all $`s \geq 0`,
+$$`|J_1(s)|, |J_3(s)|, |J_5(s)| \le C \int_1^{\infty} e^{-\pi u}\, e^{-\pi s / u}\, \dd u.`
 :::
 
 :::proof "lemma:bound-J1-J3-J5"
 Identical to the proof of {bpref "lem:bound-I1-I3-I5"}[], starting from the expressions (7.50),
-with $`\phi_0` replaced by $`\psi_S` and the bound $`C_0 e^{-2\pi s}` of {bpref "cor:phi0-bound"}[]
-replaced by the bound $`C_S e^{-\pi s}` of (7.53).
+with $`\phi_0` replaced by $`\psi_S` and the bound $`C_0 e^{-2\pi u}` of {bpref "cor:phi0-bound"}[]
+replaced by the bound $`C_S e^{-\pi u}` of (7.53).
 :::
 
 :::lemma_ "lemma:bound-J2-J4-J6" (uses := "def:b-definition, lemma:psi-bound, lemma:psi-slash-relations")
-There exist $`C_1, C_2 > 0` such that for all $`r \geq 0`,
-$$`\begin{aligned} |J_2(r)|, |J_4(r)| &\le C_1 e^{-\pi r}, \\ |J_6(r)| &\le C_2 \frac{e^{-\pi (r + 1)}}{r + 1}. \end{aligned}`
+There exist $`C_1, C_2 > 0` such that for all $`s \geq 0`,
+$$`\begin{aligned} |J_2(s)|, |J_4(s)| &\le C_1 e^{-\pi s}, \\ |J_6(s)| &\le C_2 \frac{e^{-\pi (s + 1)}}{s + 1}. \end{aligned}`
 :::
 
 :::proof "lemma:bound-J2-J4-J6"
 For $`J_2` and $`J_4`, argue as for $`I_2` and $`I_4` in {bpref "lem:bound-I2-I4-I6"}[]: the
 integrands are continuous, hence bounded, on the compact horizontal contours at height $`1`, and
-$`|e^{\pi i r z}| = e^{-\pi r}` there. For $`J_6`, parametrise $`z = it`, $`t \in [1, \infty)`, and
+$`|e^{\pi i s z}| = e^{-\pi s}` there. For $`J_6`, parametrise $`z = it`, $`t \in [1, \infty)`, and
 use (7.53):
-$$`|J_6(r)| \le 2 \int_1^\infty |\psi_S(it)|\, e^{-\pi r t}\, \dd t \le 2 C_S \int_1^\infty e^{-\pi(r+1)t}\, \dd t = \frac{2C_S}{\pi} \frac{e^{-\pi(r+1)}}{r+1}.`
+$$`|J_6(s)| \le 2 \int_1^\infty |\psi_S(it)|\, e^{-\pi s t}\, \dd t \le 2 C_S \int_1^\infty e^{-\pi(s+1)t}\, \dd t = \frac{2C_S}{\pi} \frac{e^{-\pi(s+1)}}{s+1}.`
 :::
 
 Note the asymmetry with the $`a`-side: since $`\psi_S` decays like $`e^{-\pi \Im z}` rather than
 $`e^{-2\pi \Im z}`, the integral defining $`J_6` converges (and defines a smooth function) only for
-$`r > -1`, whereas $`I_6` converged for $`r > -2`. Arguing exactly as in
+$`s > -1`, whereas $`I_6` converged for $`s > -2`. Arguing exactly as in
 {bpref "lem:Ij-smooth"}[], the functions $`J_1, \ldots, J_5` are smooth on $`\R` and $`J_6` is
 smooth on $`(-1, \infty)`, with all derivatives of all $`J_j` decaying rapidly on $`[0, \infty)` by
 {bpref "lemma:bound-J1-J3-J5"}[], {bpref "lemma:bound-J2-J4-J6"}[] and
@@ -721,7 +803,7 @@ $$`\mathcal{F}(b) = -(J_3 + J_4) - (J_1 + J_2) - J_6 - J_5 = -b.`
 
 # Double Zeroes and Special Values of *b*
 
-Now we regard the radial function $`b` as a function on $`\R_{\geq0}` and check that $`b` has
+Now we regard the radial profile $`b_\rad` as a function on $`\R_{\geq0}` and check that $`b` has
 double roots at $`\Lambda_8`-points.
 
 :::corollary "cor:psiI-near-0-infty" (uses := "lemma:psi-bound, lemma:psi-slash-relations")
@@ -753,60 +835,78 @@ $$`\psi_T+\psi_S=h|_{-2}T-h|_{-2}STS=h-h|_{-2}ST=\psi_I.`
 :::
 
 :::proposition "prop:b-double-zeros" (uses := "lemma:psiI-psiT-psiS-fourier, def:psiI-psiT-psiS, cor:psiI-near-0-infty, cor:disc-nonvanishing, lem:CG-unbounded, lemma:psi-sum, lemma:psi-slash-relations")
-For $`r>\sqrt{2}` function $`b(r)` can be expressed as
-$$`b(r)=-4\sin(\pi r^2/2)^2\,\int\limits_{0}^{i\infty}\psi_I(z)\,e^{\pi i r^2 \,z}\,dz. \tag{7.58}`
+For $`s>2` the function $`b_\rad(s)` can be expressed as
+$$`b_\rad(s)=-4i\sin(\pi s/2)^2\,\int\limits_{0}^{\infty}\psi_I(it)\,e^{-\pi s \,t}\,dt. \tag{7.58}`
 :::
 
 :::proof "prop:b-double-zeros"
-We denote the right hand side of (7.58) by $`c(r)`.
-By {bpref "cor:psiI-near-0-infty"}[], the integral in (7.58) converges for $`r>\sqrt{2}`.
-As in {bpref "prop:a-double-zeros"}[], we write $`-4\sin(\pi r^2/2)^2 = e^{\pi i r^2} - 2 + e^{-\pi i r^2}`
+We denote the right hand side of (7.58) by $`c(s)`.
+By {bpref "cor:psiI-near-0-infty"}[], the integral in (7.58) converges for $`s>2`.
+As in {bpref "prop:a-double-zeros"}[], we write $`-4\sin(\pi s/2)^2 = e^{\pi i s} - 2 + e^{-\pi i s}`
 and shift variables:
-$$`c(r)=\int\limits_{-1}^{i\infty-1}\psi_I(z+1)\,e^{\pi i r^2 \,z}\,dz-2\int\limits_{0}^{i\infty}\psi_I(z)\,e^{\pi i r^2 \,z}\,dz+ \int\limits_{1}^{i\infty+1}\psi_I(z-1)\,e^{\pi i r^2 \,z}\,dz.`
+$$`c(s)=\int\limits_{-1}^{i\infty-1}\psi_I(z+1)\,e^{\pi i s \,z}\,dz-2\int\limits_{0}^{i\infty}\psi_I(z)\,e^{\pi i s \,z}\,dz+ \int\limits_{1}^{i\infty+1}\psi_I(z-1)\,e^{\pi i s \,z}\,dz.`
 By (7.27) and (7.32), $`\psi_I(z+1) = \psi_I(z - 1) = \psi_T(z)`.
 From the Fourier expansion (7.41) we know that $`\psi_I(z)=e^{-2\pi i z}+O(1)` as
 $`\Im(z)\to\infty`.
-By assumption $`r^2>2`, hence the integrands tend to $`0` as $`\Im(z) \to \infty`, uniformly in
+By assumption $`s>2`, hence the integrands tend to $`0` as $`\Im(z) \to \infty`, uniformly in
 $`\Re z` (as $`\psi_I` is $`2`-periodic), and we can deform
 the paths of integration by {bpref "lem:CG-unbounded"}[]:
-$$`\begin{aligned} \int\limits_{-1}^{i\infty-1}\psi_I(z+1)\,e^{\pi i r^2 \,z}\,dz=& \int\limits_{-1}^{i}\psi_T(z)\,e^{\pi i r^2 \,z}\,dz+\int\limits_{i}^{i\infty}\psi_T(z)\,e^{\pi i r^2 \,z}\,dz\\ \int\limits_{1}^{i\infty+1}\psi_I(z-1)\,e^{\pi i r^2 \,z}\,dz=& \int\limits_{1}^{i}\psi_T(z)\,e^{\pi i r^2 \,z}\,dz+\int\limits_{i}^{i\infty}\psi_T(z)\,e^{\pi i r^2 \,z}\,dz, \end{aligned} \tag{7.59}`
+$$`\begin{aligned} \int\limits_{-1}^{i\infty-1}\psi_I(z+1)\,e^{\pi i s \,z}\,dz=& \int\limits_{-1}^{i}\psi_T(z)\,e^{\pi i s \,z}\,dz+\int\limits_{i}^{i\infty}\psi_T(z)\,e^{\pi i s \,z}\,dz\\ \int\limits_{1}^{i\infty+1}\psi_I(z-1)\,e^{\pi i s \,z}\,dz=& \int\limits_{1}^{i}\psi_T(z)\,e^{\pi i s \,z}\,dz+\int\limits_{i}^{i\infty}\psi_T(z)\,e^{\pi i s \,z}\,dz, \end{aligned} \tag{7.59}`
 where the first integrals on the right run along the rectangular contours through $`-1 + i` resp.
 $`1 + i`. We obtain
-$$`\begin{aligned}c(r)=&\int\limits_{-1}^{i}\psi_T(z)\,e^{\pi i r^2 \,z}\,dz+\int\limits_{1}^{i}\psi_T(z)\,e^{\pi i r^2 \,z}\,dz -2\int\limits_{0}^{i}\psi_I(z)\,e^{\pi i r^2 \,z}\,dz\\ &+2\int\limits_{i}^{i\infty}(\psi_T(z)-\psi_I(z))\,e^{\pi i r^2 \,z}\,dz.\end{aligned} \tag{7.60}`
-By {bpref "lemma:psi-sum"}[], $`\psi_T - \psi_I = -\psi_S`, so the last integral is $`J_6(r^2)`, and
-$$`\begin{aligned}c(r)=&\int\limits_{-1}^{i}\psi_T(z)\,e^{\pi i r^2 \,z}\,dz+\int\limits_{1}^{i}\psi_T(z)\,e^{\pi i r^2 \,z}\,dz -2\int\limits_{0}^{i}\psi_I(z)\,e^{\pi i r^2 \,z}\,dz\\ &-2\int\limits_{i}^{i\infty}\psi_S(z)\,e^{\pi i r^2 \,z}\,dz\\ =&b(r).\end{aligned}`
+$$`\begin{aligned}c(s)=&\int\limits_{-1}^{i}\psi_T(z)\,e^{\pi i s \,z}\,dz+\int\limits_{1}^{i}\psi_T(z)\,e^{\pi i s \,z}\,dz -2\int\limits_{0}^{i}\psi_I(z)\,e^{\pi i s \,z}\,dz\\ &+2\int\limits_{i}^{i\infty}(\psi_T(z)-\psi_I(z))\,e^{\pi i s \,z}\,dz.\end{aligned} \tag{7.60}`
+By {bpref "lemma:psi-sum"}[], $`\psi_T - \psi_I = -\psi_S`, so the last integral is $`J_6(s)`, and
+$$`\begin{aligned}c(s)=&\int\limits_{-1}^{i}\psi_T(z)\,e^{\pi i s \,z}\,dz+\int\limits_{1}^{i}\psi_T(z)\,e^{\pi i s \,z}\,dz -2\int\limits_{0}^{i}\psi_I(z)\,e^{\pi i s \,z}\,dz\\ &-2\int\limits_{i}^{i\infty}\psi_S(z)\,e^{\pi i s \,z}\,dz\\ =&b_\rad(s).\end{aligned}`
 :::
 
-At the end of this section we find another integral representation of $`b(r)` for
-$`r\in\R_{\geq0}` and compute special values of $`b`.
+As for $`a`, the factor $`\sin(\pi s/2)^2` vanishes to second order at $`s = 2n`, so
+{bpref "prop:b-double-zeros"}[] exhibits the required double zeroes of $`b(x) = b_\rad(\|x\|^2)` at
+all $`\Lambda_8`-vectors of length greater than $`\sqrt 2`.
 
-:::proposition "prop:b-another-integral" (uses := "prop:b-double-zeros, lemma:psiI-psiT-psiS-fourier, def:b-definition")
-For $`r\geq0` we have
-$$`b(r)=-4i\,\sin(\pi r^2/2)^2\,\left(\frac{144}{\pi\,r^2}+\frac{1}{\pi\,(r^2-2)}+\int\limits_0^\infty\,\left(\psi_I(it)-144-e^{2\pi t}\right)\,e^{-\pi r^2 t}\,dt\right). \tag{7.61}`
-The integral converges absolutely for all $`r\in\R_{\geq 0}`.
+At the end of this section we find another integral representation of $`b_\rad(s)` for
+$`s\in\R_{\geq0}` and compute special values of $`b`.
+
+:::lemma_ "lemma:psiI-asymptotic" (uses := "lemma:psiI-psiT-psiS-fourier")
+We have
+$$`\psi_I(it)=e^{2\pi t}+144+O(e^{-\pi t})\quad\text{as}\;t\to\infty. \tag{7.61}`
+:::
+
+:::proof "lemma:psiI-asymptotic"
+Put $`z = it` in the Fourier expansion (7.41): then $`q = e^{-2\pi t}`, so $`q^{-1} = e^{2\pi t}`
+and $`O(q^{1/2}) = O(e^{-\pi t})`.
+:::
+
+:::proposition "prop:b-another-integral" (uses := "prop:b-double-zeros, def:b-definition, lemma:psiI-asymptotic, prop:laplace-continuation, prop:sinsq-laplace-continuation, cor:psiI-near-0-infty")
+For $`s\geq0` we have
+$$`b_\rad(s)=-4i\,\sin(\pi s/2)^2\,\left(\frac{144}{\pi\,s}+\frac{1}{\pi\,(s-2)}+\int\limits_0^\infty\,\left(\psi_I(it)-144-e^{2\pi t}\right)\,e^{-\pi s t}\,dt\right). \tag{7.62}`
+The integral converges absolutely for all $`s\in\R_{\geq 0}`.
 :::
 
 :::proof "prop:b-another-integral"
-The proof is analogous to the proof of {bpref "prop:a-another-integral"}[].
-First, suppose that $`r>\sqrt{2}`. Then by {bpref "prop:b-double-zeros"}[], parametrising
-$`z = it` (so that $`\dd z = i\,\dd t`),
-$$`b(r)=-4i\,\sin(\pi r^2/2)^2\,\int\limits_{0}^{\infty}\psi_I(it)\,e^{-\pi r^2 t}\,dt.`
-(Note the sign: unlike in {bpref "prop:a-another-integral"}[], there is no factor $`z^2 = -t^2` in
-the integrand to absorb the $`i` coming from $`\dd z`.)
-From (7.41) we obtain
-$$`\psi_I(it)=e^{2\pi t}+144+O(e^{-\pi t})\quad\text{as}\;t\to\infty. \tag{7.62}`
-For $`r>\sqrt{2}` we have
-$$`\int\limits_0^\infty \left(e^{2\pi t}+144\right)\,e^{-\pi r^2 t}\,dt =\frac{1}{\pi\,(r^2-2)}+\frac{144}{\pi\,r^2}.`
-Therefore, the identity (7.61) holds for $`r>\sqrt{2}`.
+The proof is analogous to the proof of {bpref "prop:a-another-integral"}[]: we apply
+{bpref "prop:laplace-continuation"}[] to $`\psi := \psi_I`.
+By (7.56), $`\psi_I(it) = O(t^2 e^{-\pi/t})` as $`t \to 0`, so $`\psi_I` is integrable on
+$`i(0, b]` for every $`b > 0`.
+By the asymptotic expansion (7.61) of {bpref "lemma:psiI-asymptotic"}[], the hypotheses of
+{bpref "prop:laplace-continuation"}[] hold with $`n = 1`, $`a_0 = 144`, $`a_1 = 1`,
+$`b_0 = b_1 = 0` and $`C = \pi`. The proposition shows that, for $`s > 2`,
+$$`\int\limits_{0}^{\infty}\psi_I(it)\,e^{-\pi s t}\,dt =\frac{144}{\pi\,s}+\frac{1}{\pi\,(s-2)}+\int\limits_0^\infty\,\left(\psi_I(it)-144-e^{2\pi t}\right)\,e^{-\pi s t}\,dt,`
+and that the integral on the right hand side converges absolutely and is holomorphic in $`s` for
+$`\Re(s) > -1`, in particular for all $`s \in \R_{\geq 0}`.
+Combining this with {bpref "prop:b-double-zeros"}[], the identity (7.62) holds for $`s>2`.
 
-On the other hand, from the definition (7.43) we see that $`b(r)` is analytic in some neighborhood
-of $`[0,\infty)`. The asymptotic expansion (7.62) implies that the right hand side of (7.61) is
-also analytic in some neighborhood of $`[0,\infty)`. Hence, by the identity principle for analytic
-functions, the identity (7.61) holds on the whole interval $`[0,\infty)`. This finishes the proof
-of the proposition.
+On the other hand, from the definition (7.43) we see that $`b_\rad(s)` is analytic in some
+neighborhood of $`[0,\infty)`.
+The expression in parentheses in (7.62) is the meromorphic continuation of
+$`W(s) = \int_0^\infty \psi_I(it)\,e^{-\pi s t}\,dt` given by
+{bpref "prop:laplace-continuation"}[], so the right hand side of (7.62) is $`-4i\,U(s)` in the
+notation of {bpref "prop:sinsq-laplace-continuation"}[]. By that proposition it is holomorphic on
+$`\Re(s) > -1`, and in particular analytic in some neighborhood of $`[0,\infty)`. Hence, by the
+identity principle for analytic functions, the identity (7.62) holds on the whole interval
+$`[0,\infty)`. This finishes the proof of the proposition.
 :::
 
-We see from (7.61) that $`b(r)\in i\R` for all $`r\in\R_{\geq0}`.
+We see from (7.62) that $`b_\rad(s)\in i\R` for all $`s\in\R_{\geq0}`.
 Another immediate corollary of this proposition is
 
 :::proposition "prop:b0" (lean := "MagicFunction.b.SpecialValues.b_zero") (uses := "prop:b-another-integral")
@@ -814,7 +914,7 @@ We have $`b(0) = 0`.
 :::
 
 :::proof "prop:b0"
-As $`r \to 0`, the factor $`\sin(\pi r^2/2)^2` vanishes to order $`r^4`, while the expression in
-parentheses in (7.61) has only a simple pole in $`r^2` (the term $`\frac{144}{\pi r^2}`). Hence the
-product tends to $`0`.
+We have $`b(0) = b_\rad(0)`. As $`s \to 0`, the factor $`\sin(\pi s/2)^2` vanishes to order
+$`s^2`, while the expression in parentheses in (7.62) has only a simple pole at $`s = 0` (the term
+$`\frac{144}{\pi s}`). Hence the product tends to $`0`.
 :::

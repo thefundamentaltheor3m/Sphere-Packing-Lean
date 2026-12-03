@@ -16,6 +16,8 @@ open Informal
   of Mathematicians 2022, Vol. 1, EMS Press, 2023, pp. 82–105.
 - \[first course\] F. Diamond, J. Shurman, *A First Course in Modular Forms*, Springer New York,
   2005.
+- \[FGH\] A. S. Feigenbaum, P. J. Grabner, D. P. Hardin, *Eigenfunctions of the Fourier transform
+  with specified zeros*, Math. Proc. Cambridge Philos. Soc. 171 (2) (2021), pp. 329–367.
 - \[Hejhal\] D. Hejhal, *The Selberg trace formula for $`\mathrm{PSL}(2, \mathbb{R})`*, Springer
   Lecture Notes in Mathematics 1001 (1983).
 - \[Kohnen\] W. Kohnen, *A Very Simple Proof of the $`q`-Product Expansion of the
