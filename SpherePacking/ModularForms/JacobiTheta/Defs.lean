@@ -22,7 +22,6 @@ open Complex Real Asymptotics Filter Topology Manifold SlashInvariantForm Matrix
   ModularForm SlashAction MatrixGroups
 
 local notation "GL(" n ", " R ")" "⁺" => Matrix.GLPos (Fin n) R
-local notation "Γ " n:100 => CongruenceSubgroup.Gamma n
 
 /-- Define Θ₂, Θ₃, Θ₄ as series. -/
 noncomputable def Θ₂_term (n : ℤ) (τ : ℍ) : ℂ := cexp (π * I * (n + 1 / 2 : ℂ) ^ 2 * τ)

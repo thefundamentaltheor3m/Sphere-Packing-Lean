@@ -47,9 +47,6 @@ open UpperHalfPlane hiding I
 open Complex Real Asymptotics Filter Topology Manifold SlashInvariantForm Matrix ModularGroup
   ModularForm SlashAction MatrixGroups CongruenceSubgroup Derivative
 
-local notation "Γ " n:100 => Gamma n
-
-
 /-!
 ## The error terms `f₂`, `f₃`, `f₄`
 -/
@@ -329,23 +326,23 @@ lemma theta_h_MDifferentiable : MDiff theta_h := by rw [theta_h, f₂, f₄]; fu
 
 /-- theta_g is slash-invariant under Γ(1) in GL₂(ℝ) form -/
 lemma theta_g_slash_invariant_GL :
-    ∀ γ ∈ Subgroup.map (SpecialLinearGroup.mapGL ℝ) (Γ 1),
+    ∀ γ ∈ Subgroup.map (SpecialLinearGroup.mapGL ℝ) Γ(1),
     theta_g ∣[(6 : ℤ)] γ = theta_g :=
   slashaction_generators_GL2R theta_g 6 theta_g_S_action theta_g_T_action
 
 /-- theta_h is slash-invariant under Γ(1) in GL₂(ℝ) form -/
 lemma theta_h_slash_invariant_GL :
-    ∀ γ ∈ Subgroup.map (SpecialLinearGroup.mapGL ℝ) (Γ 1),
+    ∀ γ ∈ Subgroup.map (SpecialLinearGroup.mapGL ℝ) Γ(1),
     theta_h ∣[(8 : ℤ)] γ = theta_h :=
   slashaction_generators_GL2R theta_h 8 theta_h_S_action theta_h_T_action
 
 /-- theta_g as a SlashInvariantForm of level 1 -/
-noncomputable def theta_g_SIF : SlashInvariantForm (Γ 1) 6 where
+noncomputable def theta_g_SIF : SlashInvariantForm Γ(1) 6 where
   toFun := theta_g
   slash_action_eq' := theta_g_slash_invariant_GL
 
 /-- theta_h as a SlashInvariantForm of level 1 -/
-noncomputable def theta_h_SIF : SlashInvariantForm (Γ 1) 8 where
+noncomputable def theta_h_SIF : SlashInvariantForm Γ(1) 8 where
   toFun := theta_h
   slash_action_eq' := theta_h_slash_invariant_GL
 
@@ -387,10 +384,10 @@ lemma theta_h_tendsto_atImInfty : Tendsto theta_h atImInfty (𝓝 0) := by
   change Tendsto (fun z ↦ f₂ z ^ 2 + f₂ z * f₄ z + f₄ z ^ 2) atImInfty (𝓝 0)
   tendsto_cont [f₂_tendsto_atImInfty, f₄_tendsto_atImInfty]
 
-private noncomputable def theta_g_CF : CuspForm (Γ 1) 6 :=
+private noncomputable def theta_g_CF : CuspForm Γ(1) 6 :=
   cuspFormOfSIFTendstoZero theta_g_SIF theta_g_MDifferentiable theta_g_tendsto_atImInfty
 
-private noncomputable def theta_h_CF : CuspForm (Γ 1) 8 :=
+private noncomputable def theta_h_CF : CuspForm Γ(1) 8 :=
   cuspFormOfSIFTendstoZero theta_h_SIF theta_h_MDifferentiable theta_h_tendsto_atImInfty
 
 /-- `theta_g = 0`, since level-1 cusp forms of weight 6 vanish. -/
@@ -464,11 +461,11 @@ private lemma isBoundedAtImInfty_H_sum_sq : IsBoundedAtImInfty H_sum_sq := by
     (isBoundedAtImInfty_H₂.mul isBoundedAtImInfty_H₄)).add
     (isBoundedAtImInfty_H₄.mul isBoundedAtImInfty_H₄)
 
-private noncomputable def H_sum_sq_SIF : SlashInvariantForm (Γ 1) 4 where
+private noncomputable def H_sum_sq_SIF : SlashInvariantForm Γ(1) 4 where
   toFun := H_sum_sq
   slash_action_eq' := slashaction_generators_GL2R H_sum_sq 4 H_sum_sq_S_action H_sum_sq_T_action
 
-private noncomputable def H_sum_sq_MF : ModularForm (Γ 1) 4 := {
+private noncomputable def H_sum_sq_MF : ModularForm Γ(1) 4 := {
   H_sum_sq_SIF with
   holo' := H_sum_sq_MDifferentiable
   bdd_at_cusps' := fun hc ↦ bounded_at_cusps_of_bounded_at_infty hc fun A ⟨A', hA⟩ ↦ by
@@ -483,7 +480,7 @@ theorem E₄_eq_H_sum_sq : _root_.E₄.toFun = H_sum_sq := by
     rw [h_toFun]
     change Tendsto (fun z ↦ _root_.E₄.toFun z - H_sum_sq z) atImInfty (nhds 0)
     simpa using E₄_tendsto_one_atImInfty.sub H_sum_sq_tendsto
-  have h_cusp : IsCuspForm (Γ 1) 4 (_root_.E₄ - H_sum_sq_MF) := by
+  have h_cusp : IsCuspForm Γ(1) 4 (_root_.E₄ - H_sum_sq_MF) := by
     rw [IsCuspForm_iff_coeffZero_eq_zero, qExpansion_coeff]; simp
     exact IsZeroAtImInfty.cuspFunction_apply_zero h_diff_tendsto (by norm_num : (0 : ℝ) < 1)
   have h_zero := IsCuspForm_weight_lt_eq_zero 4 (by norm_num) (_root_.E₄ - H_sum_sq_MF) h_cusp
