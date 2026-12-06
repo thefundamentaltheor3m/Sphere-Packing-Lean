@@ -20,7 +20,7 @@ open Complex Real Asymptotics Filter Topology Manifold SlashInvariantForm Matrix
   ModularForm SlashAction MatrixGroups
 
 local notation "GL(" n ", " R ")" "⁺" => Matrix.GLPos (Fin n) R
-local notation "Γ " n:100 => CongruenceSubgroup.Gamma n
+open scoped CongruenceSubgroup
 
 section H_MDifferentiable
 
@@ -117,19 +117,19 @@ lemma H₄_MDifferentiable : MDiff H₄ := by
 
 end H_MDifferentiable
 
-noncomputable def H₂_MF : ModularForm (Γ 2) 2 := {
+noncomputable def H₂_MF : ModularForm Γ(2) 2 := {
   H₂_SIF with
   holo' := H₂_SIF_MDifferentiable
   bdd_at_cusps' hc := bounded_at_cusps_of_bounded_at_infty hc isBoundedAtImInfty_H₂_slash
 }
 
-noncomputable def H₃_MF : ModularForm (Γ 2) 2 := {
+noncomputable def H₃_MF : ModularForm Γ(2) 2 := {
   H₃_SIF with
   holo' := H₃_SIF_MDifferentiable
   bdd_at_cusps' hc := bounded_at_cusps_of_bounded_at_infty hc isBoundedAtImInfty_H₃_slash
 }
 
-noncomputable def H₄_MF : ModularForm (Γ 2) 2 := {
+noncomputable def H₄_MF : ModularForm Γ(2) 2 := {
   H₄_SIF with
   holo' := H₄_SIF_MDifferentiable
   bdd_at_cusps' hc := bounded_at_cusps_of_bounded_at_infty hc isBoundedAtImInfty_H₄_slash
