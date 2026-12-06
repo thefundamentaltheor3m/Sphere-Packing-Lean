@@ -21,8 +21,6 @@ open UpperHalfPlane hiding I
 open Complex Real Asymptotics Filter Topology Manifold SlashInvariantForm Matrix ModularGroup
   ModularForm SlashAction MatrixGroups
 
-local notation "GL(" n ", " R ")" "⁺" => Matrix.GLPos (Fin n) R
-
 /-- Define Θ₂, Θ₃, Θ₄ as series. -/
 noncomputable def Θ₂_term (n : ℤ) (τ : ℍ) : ℂ := cexp (π * I * (n + 1 / 2 : ℂ) ^ 2 * τ)
 noncomputable def Θ₃_term (n : ℤ) (τ : ℍ) : ℂ := cexp (π * I * (n : ℂ) ^ 2 * τ)
