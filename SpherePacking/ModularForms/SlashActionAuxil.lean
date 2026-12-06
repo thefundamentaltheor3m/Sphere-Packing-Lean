@@ -21,8 +21,6 @@ are modular forms of weight 2 and level Γ(2).
 open scoped ModularForm MatrixGroups
 open Matrix UpperHalfPlane CongruenceSubgroup ModularGroup
 
-local notation "GL(" n ", " R ")" "⁺" => Matrix.GLPos (Fin n) R
-
 def α : Γ(2) := ⟨⟨!![1, 2; 0, 1], by simp⟩, Gamma_mem.mpr (by decide)⟩
 
 def β : Γ(2) := ⟨⟨!![1, 0; 2, 1], by simp⟩, Gamma_mem.mpr (by decide)⟩
