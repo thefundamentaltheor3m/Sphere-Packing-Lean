@@ -93,8 +93,53 @@ theorem A_neg {t : ℝ} (ht : 0 < t) : (A t).re < 0 := by sorry
 /-- `B` is positive on `(0, ∞)`. -/
 theorem B_pos {t : ℝ} (ht : 0 < t) : 0 < (B t).re := by sorry
 
+/-- The real part of `∫_{(0, ∞)} f` is nonpositive if the real part of `f` is nonpositive on
+`(0, ∞)`. No integrability assumption is needed: otherwise the integral is `0`. -/
+private lemma re_setIntegral_Ioi_nonpos {f : ℝ → ℂ} (hf : ∀ t ∈ Set.Ioi (0 : ℝ), (f t).re ≤ 0) :
+    (∫ t in Set.Ioi (0 : ℝ), f t).re ≤ 0 := by
+  by_cases hint : MeasureTheory.IntegrableOn f (Set.Ioi 0)
+  · have h := integral_re hint
+    simp only [RCLike.re_to_complex] at h
+    rw [← h]
+    exact MeasureTheory.setIntegral_nonpos measurableSet_Ioi hf
+  · simp [MeasureTheory.integral_undef hint]
+
+/-- If `c` is a nonnegative real number and `re f ≤ 0` on `(0, ∞)`, then
+`re (c * ∫_{(0, ∞)} f t e^{ut} dt) ≤ 0`. This is the common step in the proofs of `g_nonpos` and
+`g_Fourier_nonneg`. -/
+private lemma re_mul_integral_nonpos {c : ℂ} {r : ℝ} (hc : c = r) (hr : 0 ≤ r) {u : ℝ}
+    {f : ℝ → ℂ} (hf : ∀ t, 0 < t → (f t).re ≤ 0) :
+    (c * ∫ t in Set.Ioi (0 : ℝ), f t * rexp (u * t)).re ≤ 0 := by
+  rw [hc, re_ofReal_mul]
+  refine mul_nonpos_of_nonneg_of_nonpos hr (re_setIntegral_Ioi_nonpos fun t ht => ?_)
+  rw [re_mul_ofReal]
+  exact mul_nonpos_of_nonpos_of_nonneg (hf t ht) (Real.exp_pos _).le
+
 /-- `g` is nonpositive outside of the ball of radius `√2`. -/
-theorem g_nonpos {x : ℝ⁸} (hx : √2 ≤ ‖x‖) : (g x).re ≤ 0 := by sorry
+theorem g_nonpos {x : ℝ⁸} (hx : √2 ≤ ‖x‖) : (g x).re ≤ 0 := by
+  -- For `‖y‖ > √2` this follows from `g_eq_integral_A` and `A_neg`.
+  have hlt : (Metric.closedBall (0 : ℝ⁸) √2)ᶜ ⊆ {y | (g y).re ≤ 0} := by
+    intro y hy
+    have hy : √2 < ‖y‖ := by simpa using hy
+    change (g y).re ≤ 0
+    rw [g_eq_integral_A hy]
+    exact re_mul_integral_nonpos (r := π / 2160 * Real.sin (π * ‖y‖ ^ 2 / 2) ^ 2)
+      (by push_cast; ring) (by positivity) fun t ht => (A_neg ht).le
+  -- The case `‖x‖ = √2` follows by continuity.
+  have hclosed : IsClosed {y : ℝ⁸ | (g y).re ≤ 0} :=
+    isClosed_le (Complex.continuous_re.comp g.continuous) continuous_const
+  refine hclosed.closure_subset_iff.2 hlt ?_
+  rw [closure_compl, interior_closedBall _ (by positivity)]
+  simpa using hx
 
 /-- Fourier transform of `g` is nonnegative everywhere. -/
-theorem g_Fourier_nonneg (x : ℝ⁸) : 0 ≤ (𝓕 g x).re := by sorry
+theorem g_Fourier_nonneg (x : ℝ⁸) : 0 ≤ (𝓕 g x).re := by
+  rcases eq_or_ne x 0 with rfl | hx
+  · simp [fourier_g_zero]
+  -- For `x ≠ 0` this follows from `g_Fourier_eq_integral_B` and `B_pos`.
+  have h := re_mul_integral_nonpos (c := π / 2160 * Real.sin (π * ‖x‖ ^ 2 / 2) ^ 2)
+    (r := π / 2160 * Real.sin (π * ‖x‖ ^ 2 / 2) ^ 2) (by push_cast; ring) (by positivity)
+    (u := -π * ‖x‖ ^ 2) (f := fun t => -B t) fun t ht => by simpa using (B_pos ht).le
+  rw [g_Fourier_eq_integral_B (norm_pos_iff.2 hx), ← neg_nonpos, ← neg_re, ← mul_neg,
+    ← MeasureTheory.integral_neg]
+  simpa only [neg_mul] using h
