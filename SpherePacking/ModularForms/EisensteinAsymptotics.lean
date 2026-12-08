@@ -47,10 +47,10 @@ lemma tendsto_zero_of_exp_decay {f : ℍ → ℂ} {c : ℝ} (hc : 0 < c)
   exact hO.trans_tendsto (h.comp tendsto_im_atImInfty)
 
 /-- A modular form tends to its value at infinity as z → i∞. -/
-lemma modular_form_tendsto_atImInfty {k : ℤ} (f : ModularForm (Gamma 1) k) :
+lemma modular_form_tendsto_atImInfty {k : ℤ} (f : ModularForm Γ(1) k) :
     Filter.Tendsto f.toFun atImInfty (nhds ((qExpansion 1 f).coeff 0)) := by
   obtain ⟨c, hc, hO⟩ := ModularFormClass.exp_decay_sub_atImInfty' f
-  have hΓ : (1 : ℝ) ∈ (↑(CongruenceSubgroup.Gamma 1) : Subgroup (GL (Fin 2) ℝ)).strictPeriods :=
+  have hΓ : (1 : ℝ) ∈ (↑Γ(1) : Subgroup (GL (Fin 2) ℝ)).strictPeriods :=
     CongruenceSubgroup.Gamma_one_coe_eq_SL ▸ one_mem_strictPeriods_SL
   rw [qExpansion_coeff_zero (by norm_num : (0 : ℝ) < 1)
     (ModularFormClass.analyticAt_cuspFunction_zero f (by norm_num) hΓ)
