@@ -104,13 +104,13 @@ private lemma re_setIntegral_Ioi_nonpos {f : ℝ → ℂ} (hf : ∀ t ∈ Set.Io
     exact MeasureTheory.setIntegral_nonpos measurableSet_Ioi hf
   · simp [MeasureTheory.integral_undef hint]
 
-/-- If `c` is a nonnegative real number and `re f ≤ 0` on `(0, ∞)`, then
-`re (c * ∫_{(0, ∞)} f t e^{ut} dt) ≤ 0`. This is the common step in the proofs of `g_nonpos` and
+/-- If `r` is a nonnegative real number and `re f ≤ 0` on `(0, ∞)`, then
+`re (r * ∫_{(0, ∞)} f t e^{ut} dt) ≤ 0`. This is the common step in the proofs of `g_nonpos` and
 `g_Fourier_nonneg`. -/
-private lemma re_mul_integral_nonpos {c : ℂ} {r : ℝ} (hc : c = r) (hr : 0 ≤ r) {u : ℝ}
+private lemma re_mul_integral_nonpos {r : ℝ} (hr : 0 ≤ r) {u : ℝ}
     {f : ℝ → ℂ} (hf : ∀ t, 0 < t → (f t).re ≤ 0) :
-    (c * ∫ t in Set.Ioi (0 : ℝ), f t * rexp (u * t)).re ≤ 0 := by
-  rw [hc, re_ofReal_mul]
+    ((r : ℂ) * ∫ t in Set.Ioi (0 : ℝ), f t * rexp (u * t)).re ≤ 0 := by
+  rw [re_ofReal_mul]
   refine mul_nonpos_of_nonneg_of_nonpos hr (re_setIntegral_Ioi_nonpos fun t ht => ?_)
   rw [re_mul_ofReal]
   exact mul_nonpos_of_nonpos_of_nonneg (hf t ht) (Real.exp_pos _).le
@@ -123,8 +123,9 @@ theorem g_nonpos {x : ℝ⁸} (hx : √2 ≤ ‖x‖) : (g x).re ≤ 0 := by
     have hy : √2 < ‖y‖ := by simpa using hy
     change (g y).re ≤ 0
     rw [g_eq_integral_A hy]
-    exact re_mul_integral_nonpos (r := π / 2160 * Real.sin (π * ‖y‖ ^ 2 / 2) ^ 2)
-      (by push_cast; ring) (by positivity) fun t ht => (A_neg ht).le
+    have h := re_mul_integral_nonpos (r := π / 2160 * Real.sin (π * ‖y‖ ^ 2 / 2) ^ 2)
+      (by positivity) (u := -π * ‖y‖ ^ 2) fun t ht => (A_neg ht).le
+    simpa only [ofReal_mul, ofReal_div, ofReal_pow, ofReal_ofNat] using h
   -- The case `‖x‖ = √2` follows by continuity.
   have hclosed : IsClosed {y : ℝ⁸ | (g y).re ≤ 0} :=
     isClosed_le (Complex.continuous_re.comp g.continuous) continuous_const
@@ -137,9 +138,9 @@ theorem g_Fourier_nonneg (x : ℝ⁸) : 0 ≤ (𝓕 g x).re := by
   rcases eq_or_ne x 0 with rfl | hx
   · simp [fourier_g_zero]
   -- For `x ≠ 0` this follows from `g_Fourier_eq_integral_B` and `B_pos`.
-  have h := re_mul_integral_nonpos (c := π / 2160 * Real.sin (π * ‖x‖ ^ 2 / 2) ^ 2)
-    (r := π / 2160 * Real.sin (π * ‖x‖ ^ 2 / 2) ^ 2) (by push_cast; ring) (by positivity)
-    (u := -π * ‖x‖ ^ 2) (f := fun t => -B t) fun t ht => by simpa using (B_pos ht).le
+  have h := re_mul_integral_nonpos (r := π / 2160 * Real.sin (π * ‖x‖ ^ 2 / 2) ^ 2)
+    (by positivity) (u := -π * ‖x‖ ^ 2) (f := fun t => -B t)
+    fun t ht => by simpa using (B_pos ht).le
   rw [g_Fourier_eq_integral_B (norm_pos_iff.2 hx), ← neg_nonpos, ← neg_re, ← mul_neg,
     ← MeasureTheory.integral_neg]
-  simpa only [neg_mul] using h
+  simpa only [neg_mul, ofReal_mul, ofReal_div, ofReal_pow, ofReal_ofNat] using h
