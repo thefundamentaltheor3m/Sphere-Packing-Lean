@@ -136,6 +136,9 @@ theorem DivDiscBoundOfPolyFourierCoeff :
       rw [DivDiscBound, hE]
       field_simp
 
+theorem DivDiscBound_nonneg : 0 ≤ DivDiscBound c n₀ :=
+  div_nonneg (by positivity) (tprod_one_sub_exp_pow_pos pi_pos).le
+
 include hpoly hcn₀ in
 theorem DivDiscBound_pos : 0 < DivDiscBound c n₀ :=
   div_pos ((summable_norm_mul_exp c n₀ k hpoly).tsum_pos (fun _ ↦ by positivity) 0

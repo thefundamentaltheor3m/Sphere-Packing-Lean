@@ -7,7 +7,6 @@ module
 
 public import SpherePacking.MagicFunction.IntegralParametrisations
 public import SpherePacking.ModularForms.FG
-public import SpherePacking.ModularForms.JacobiTheta.MDifferentiable
 
 import SpherePacking.ForMathlib.SlashActions
 import SpherePacking.ModularForms.Delta
@@ -107,33 +106,24 @@ end eq
 
 section ModularForm
 
-/-! We write the numerators of `ψS = -G / (2Δ)` and `ψI = G' / (2Δ)` as modular forms of weight
-`10` and level `Γ(2)` (Lemma 7.30 in the blueprint). -/
+/-! The numerator of `ψS = -G / (2Δ)` is the modular form `G_MF` (see `FG.lean`). Here we write
+the numerator of `ψI = G' / (2Δ)` as a modular form of weight `10` and level `Γ(2)`
+(Lemma 7.30 in the blueprint). -/
 
 open scoped CongruenceSubgroup
-
-/-- `G = H₂³ (2H₂² + 5H₂H₄ + 5H₄²)` as a modular form of weight `10` and level `Γ(2)`. -/
-noncomputable def G_MF : ModularForm Γ(2) 10 :=
-  ((H₂_MF.mul H₂_MF).mul H₂_MF).mul
-    ((2 : ℂ) • H₂_MF.mul H₂_MF + (5 : ℂ) • H₂_MF.mul H₄_MF + (5 : ℂ) • H₄_MF.mul H₄_MF)
-
-lemma G_MF_apply (z : ℍ) : G_MF z =
-    H₂ z * H₂ z * H₂ z * (2 * (H₂ z * H₂ z) + 5 * (H₂ z * H₄ z) + 5 * (H₄ z * H₄ z)) := rfl
-
-@[simp] lemma coe_G_MF : G_MF = G := by
-  ext z
-  simp only [G_MF_apply, G_eq, Pi.mul_apply, Pi.add_apply, Pi.smul_apply, Pi.pow_apply,
-    smul_eq_mul]
-  ring
 
 /-- `G' = H₄³ (5H₂² + 5H₂H₄ + 2H₄²)`, the numerator of `ψI = G' / (2Δ)`, as a modular form of
 weight `10` and level `Γ(2)`. -/
 noncomputable def ψI_num_MF : ModularForm Γ(2) 10 :=
-  ((H₄_MF.mul H₄_MF).mul H₄_MF).mul
+  (H₄_MF.pow 3).mul
     ((5 : ℂ) • H₂_MF.mul H₂_MF + (5 : ℂ) • H₂_MF.mul H₄_MF + (2 : ℂ) • H₄_MF.mul H₄_MF)
 
 @[simp] lemma ψI_num_MF_apply (z : ℍ) : ψI_num_MF z =
-    H₄ z * H₄ z * H₄ z * (5 * (H₂ z * H₂ z) + 5 * (H₂ z * H₄ z) + 2 * (H₄ z * H₄ z)) := rfl
+    H₄ z ^ 3 * (5 * H₂ z ^ 2 + 5 * (H₂ z * H₄ z) + 2 * H₄ z ^ 2) := by
+  rw [ψI_num_MF, coe_mul]
+  simp only [coe_mul, coe_pow, FunLike.coe_add, FunLike.coe_smul, H₂_MF_coe, H₄_MF_coe,
+    Pi.mul_apply, Pi.add_apply, Pi.smul_apply, Pi.pow_apply, smul_eq_mul]
+  ring
 
 /-- `ψI = G' / (2Δ)` (Lemma 7.30). -/
 lemma ψI_eq_half_mul_div_disc (z : ℍ) : ψI z = 1 / 2 * (ψI_num_MF z / Δ z) := by
