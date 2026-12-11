@@ -17,7 +17,8 @@ import SpherePacking.ModularForms.JacobiTheta.JacobiIdentity
 # The ψ Functions
 
 In this file, we define the functions `ψI`, `ψT` and `ψS` that are defined using the
-Jacobi theta functions and are used in the definition of the -1-eigenfunction `b`.
+Jacobi theta functions and are used in the definition of the -1-eigenfunction `b`. We also
+write `ψS` and `ψI` as quotients of modular forms of level `Γ(2)` by the discriminant `Δ`.
 -/
 
 @[expose] public section
@@ -102,6 +103,45 @@ theorem ψS_eq_neg_one_half_smul_G_div_disc : ψS = (-1 / 2 : ℂ) • G / Δ :=
   field
 
 end eq
+
+section ModularForm
+
+/-! The numerator of `ψS = -G / (2Δ)` is the modular form `G_MF` (see `FG.lean`). Here we write
+the numerator of `ψI = G' / (2Δ)` as a modular form of weight `10` and level `Γ(2)`
+(Lemma 7.30 in the blueprint). -/
+
+open scoped CongruenceSubgroup
+
+/-- `G' = H₄³ (5H₂² + 5H₂H₄ + 2H₄²)`, the numerator of `ψI = G' / (2Δ)`, as a modular form of
+weight `10` and level `Γ(2)`. -/
+noncomputable def ψI_num_MF : ModularForm Γ(2) 10 :=
+  (H₄_MF.pow 3).mul
+    ((5 : ℂ) • H₂_MF.mul H₂_MF + (5 : ℂ) • H₂_MF.mul H₄_MF + (2 : ℂ) • H₄_MF.mul H₄_MF)
+
+@[simp] lemma ψI_num_MF_apply (z : ℍ) : ψI_num_MF z =
+    H₄ z ^ 3 * (5 * H₂ z ^ 2 + 5 * (H₂ z * H₄ z) + 2 * H₄ z ^ 2) := by
+  rw [ψI_num_MF, coe_mul]
+  simp only [coe_mul, coe_pow, FunLike.coe_add, FunLike.coe_smul, H₂_MF_coe, H₄_MF_coe,
+    Pi.mul_apply, Pi.add_apply, Pi.smul_apply, Pi.pow_apply, smul_eq_mul]
+  ring
+
+/-- `ψI = G' / (2Δ)` (Lemma 7.30). -/
+lemma ψI_eq_half_mul_div_disc (z : ℍ) : ψI z = 1 / 2 * (ψI_num_MF z / Δ z) := by
+  have hΔ := Δ_eq_H₂_H₃_H₄ z
+  obtain ⟨⟨h₂, h₃⟩, h₄⟩ : (H₂ z ≠ 0 ∧ H₃ z ≠ 0) ∧ H₄ z ≠ 0 := by
+    simpa [hΔ, not_or] using ModularForm.discriminant_ne_zero z
+  have hJ : H₃ z = H₂ z + H₄ z := (congrFun jacobi_identity z).symm
+  have hψ : ψI z = 128 * ((H₃ z + H₄ z) / H₂ z ^ 2 + (H₄ z - H₂ z) / H₃ z ^ 2) := by
+    rw [ψI_eq]
+    simp only [Pi.smul_apply, Pi.add_apply, Pi.div_apply, Pi.sub_apply, Pi.pow_apply,
+      nsmul_eq_mul]
+    norm_num
+  rw [hJ] at h₃ hΔ hψ
+  rw [hψ, ψI_num_MF_apply, hΔ]
+  field_simp
+  ring
+
+end ModularForm
 
 section rels
 
