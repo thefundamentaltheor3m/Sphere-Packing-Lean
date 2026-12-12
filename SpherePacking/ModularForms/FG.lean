@@ -8,6 +8,7 @@ module
 public import Mathlib.NumberTheory.ModularForms.Discriminant
 public import SpherePacking.ModularForms.Eisenstein
 public import SpherePacking.ModularForms.JacobiTheta.Defs
+public import SpherePacking.ModularForms.JacobiTheta.MDifferentiable
 
 import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
 import Mathlib.NumberTheory.ModularForms.RamanujanFormula
@@ -18,7 +19,6 @@ import SpherePacking.ModularForms.E2
 import SpherePacking.ModularForms.EisensteinAsymptotics
 import SpherePacking.ModularForms.JacobiTheta.Derivative
 import SpherePacking.ModularForms.JacobiTheta.JacobiIdentity
-import SpherePacking.ModularForms.JacobiTheta.MDifferentiable
 import SpherePacking.ModularForms.QExpansion
 import SpherePacking.Tactic.NormNumI
 import SpherePacking.Tactic.TendstoCont
@@ -94,6 +94,16 @@ theorem F_eq_nine_DE₄_sq : F = (9 : ℂ) • (D E₄.toFun) ^ 2 := by
 lemma G_eq : G = H₂ ^ 3 * ((2 : ℂ) • H₂ ^ 2 + (5 : ℂ) • H₂ * H₄ + (5 : ℂ) • H₄ ^ 2) := by
   ext τ
   simp [G]
+
+/-- `G = H₂³ (2H₂² + 5H₂H₄ + 5H₄²)` as a modular form of weight `10` and level `Γ(2)`. -/
+noncomputable def G_MF : ModularForm Γ(2) 10 :=
+  (H₂_MF.pow 3).mul
+    ((2 : ℂ) • H₂_MF.mul H₂_MF + (5 : ℂ) • H₂_MF.mul H₄_MF + (5 : ℂ) • H₄_MF.mul H₄_MF)
+
+@[simp] lemma coe_G_MF : G_MF = G := by
+  rw [G_MF, ModularForm.coe_mul]
+  simp only [ModularForm.coe_mul, ModularForm.coe_pow, FunLike.coe_add, FunLike.coe_smul,
+    H₂_MF_coe, H₄_MF_coe, G_eq, smul_mul_assoc, ← sq]
 
 /-- `F` is holomorphic. -/
 @[fun_prop]
