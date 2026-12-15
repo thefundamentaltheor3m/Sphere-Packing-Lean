@@ -29,7 +29,7 @@ are not valid identifiers.
 
 ## Supporting lemmas (in other files)
 
-- `E₂_periodic`, `E₂_S_transform`: in `E2.lean`
+- `EisensteinSeries.E2_T_smul` (Mathlib), `E₂_S_transform` (in `E2.lean`)
 - `E₄_periodic`, `E₆_periodic`, `E₄_S_transform`, `E₆_S_transform`: in `Eisenstein.lean`
 - `Δ_periodic`, `Δ_S_transform`: in `Delta.lean`
 
@@ -49,7 +49,8 @@ noncomputable section
 
 /-- φ₀ is 1-periodic: φ₀(z + 1) = φ₀(z) -/
 theorem φ₀_periodic (z : ℍ) : φ₀ ((1 : ℝ) +ᵥ z) = φ₀ z := by
-  simp only [φ₀, E₂_periodic, E₄_periodic, E₆_periodic, Δ_periodic]
+  have hE₂ : E₂ ((1 : ℝ) +ᵥ z) = E₂ z := by rw [← modular_T_smul, E2_T_smul]
+  simp only [φ₀, hE₂, E₄_periodic, E₆_periodic, Δ_periodic]
 
 /-! ## Main Theorem: S-transformation of φ₀ -/
 
