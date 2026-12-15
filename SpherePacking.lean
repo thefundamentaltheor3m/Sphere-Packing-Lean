@@ -49,6 +49,7 @@ public import SpherePacking.MagicFunction.b.Basic
 public import SpherePacking.MagicFunction.b.Defs
 public import SpherePacking.MagicFunction.b.Eigenfunction
 public import SpherePacking.MagicFunction.b.Psi
+public import SpherePacking.MagicFunction.b.PsiBounds
 public import SpherePacking.MagicFunction.b.Schwartz
 public import SpherePacking.MagicFunction.b.SpecialValues
 public import SpherePacking.MagicFunction.g.Basic
