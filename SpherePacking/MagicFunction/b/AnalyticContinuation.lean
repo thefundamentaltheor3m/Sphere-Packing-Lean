@@ -8,6 +8,8 @@ module
 public import SpherePacking.MagicFunction.AnalyticContinuation
 public import SpherePacking.MagicFunction.b.Schwartz
 
+import SpherePacking.MagicFunction.b.PsiBounds
+
 /-!
 # Double zeroes of `b`
 
@@ -21,15 +23,30 @@ open Set Filter Topology MeasureTheory Real Complex MagicFunction.DoubleZeroes F
 
 namespace MagicFunction
 
+open UpperHalfPlane hiding I
+
 /-- `ψ_I(it) = O(t² e^{-π/t})` as `t → 0`. -/
 theorem ψI'_I_mul_isBigO_nhdsGT_zero :
     (fun t : ℝ ↦ ψI' (I * t)) =O[𝓝[>] 0] fun t ↦ t ^ 2 * rexp (-π / t) := by
-  sorry
+  refine Asymptotics.IsBigO.of_bound PsiBounds.ψSBound ?_
+  filter_upwards [Ioo_mem_nhdsGT zero_lt_two] with t ⟨ht, ht2⟩
+  have hinv : -1 / (I * t) = I * ((t⁻¹ : ℝ) : ℂ) := by
+    simp [ofReal_inv, div_eq_mul_inv, Complex.inv_I, mul_comm]
+  rw [ψS_slash_S_explicit (by simpa), hinv, norm_mul]
+  grw [PsiBounds.norm_ψS'_le]
+  · rw [norm_mul, Real.norm_of_nonneg (Real.exp_pos _).le, norm_pow, div_eq_mul_inv, I_mul_im,
+      ofReal_re, mul_comm ‖t ^ 2‖, mul_assoc]
+    simp
+  · simpa [← one_div] using one_div_lt_one_div_of_lt ht ht2
 
 /-- `ψ_I(it) = O(e^{2πt})` as `t → ∞`. -/
 theorem ψI'_I_mul_isBigO_atTop :
     (fun t : ℝ ↦ ψI' (I * t)) =O[atTop] fun t ↦ rexp (2 * π * t) := by
-  sorry
+  refine Asymptotics.IsBigO.of_bound PsiBounds.ψIBound ?_
+  filter_upwards [eventually_gt_atTop (1 / 2)] with t ht
+  grw [Real.norm_of_nonneg (Real.exp_pos _).le, PsiBounds.norm_ψI'_le (z := I * t)]
+  · simp
+  · simpa using ht
 
 /-- `t ↦ ψ_I(it)` is locally integrable on `[0, ∞)`. -/
 theorem locallyIntegrableOn_ψI'_I_mul :
