@@ -18,16 +18,7 @@ open ENNReal Filter Topology
 
 -- `ENNReal.Tendsto.rpow` is now mathlib's `Filter.Tendsto.ennrpow_const`.
 
-theorem ENNReal.div_div_div_cancel_left {a b c : ENNReal} (ha : a ≠ 0) (ha' : a ≠ ⊤) (hc : c ≠ ⊤) :
+theorem ENNReal.div_div_div_cancel_left {a b c : ENNReal} (ha : a ≠ 0) (ha' : a ≠ ⊤) :
     (a / b) / (a / c) = c / b := by
-  by_cases hb : b = 0
-  · simp [ha, hb, div_zero, top_div, div_eq_top, hc, ha']
-    split_ifs with hc
-    · simp [hc]
-    · simp [eq_comm, div_eq_top, hc]
-  · rw [← toReal_eq_toReal_iff', toReal_div, toReal_div, toReal_div, toReal_div]
-    · rw [div_div_div_cancel_left₀]
-      rw [ne_eq, toReal_eq_zero_iff, not_or]
-      tauto
-    · simp [*, ne_eq, div_eq_top]
-    · simp [*, ne_eq, div_eq_top]
+  simp_rw [div_eq_mul_inv a]
+  rw [ENNReal.mul_div_mul_left _ _ ha ha', div_eq_mul_inv, inv_inv, mul_comm, div_eq_mul_inv]

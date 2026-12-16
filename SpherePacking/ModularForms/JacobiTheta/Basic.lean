@@ -5,6 +5,8 @@ public import SpherePacking.ModularForms.ResToImagAxis
 public import SpherePacking.ModularForms.SlashActionAuxil
 
 import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
+import Mathlib.NumberTheory.ModularForms.Identities
 import SpherePacking.ForMathlib.AtImInfty
 import SpherePacking.ForMathlib.SlashActions
 
@@ -106,7 +108,7 @@ lemma H₂_S_action : (H₂ ∣[(2 : ℤ)] S) = -H₄ := by
   have hx' : x ≠ 0 := by simp [Complex.ext_iff, hx.ne.symm]
   calc
   _ = cexp (-π * I / x) * jacobiTheta₂ (-1 / (2 * x)) (-1 / x) ^ 4 * x ^ (-2 : ℤ) := by
-    rw [modular_slash_S_apply, H₂, Θ₂_as_jacobiTheta₂]
+    rw [slash_S_apply, H₂, Θ₂_as_jacobiTheta₂]
     simp only [inv_neg, mul_neg, mul_pow, ← Complex.exp_natCast_mul, Nat.cast_ofNat, Int.reduceNeg,
       _root_.zpow_neg, neg_mul, mul_eq_mul_right_iff, inv_eq_zero]
     rw [mul_comm 4, div_mul_cancel₀ _ (by norm_num)]
@@ -157,7 +159,7 @@ lemma H₃_S_action : (H₃ ∣[(2 : ℤ)] S) = -H₃ := by
   have hx' : (x : ℂ) ≠ 0 := by obtain ⟨x, hx⟩ := x; change x ≠ 0; simp [Complex.ext_iff, hx.ne.symm]
   have := jacobiTheta₂_functional_equation 0
   simp [-one_div] at this
-  simp [modular_slash_S_apply, Pi.neg_apply, H₃, Θ₃_as_jacobiTheta₂]
+  simp [slash_S_apply, Pi.neg_apply, H₃, Θ₃_as_jacobiTheta₂]
   rw [this, mul_pow, neg_div, div_neg, neg_neg, one_div (x : ℂ)⁻¹, inv_inv,
     mul_right_comm, ← neg_one_mul (_ ^ 4)]
   congr
@@ -399,8 +401,8 @@ theorem isBoundedAtImInfty_H_slash : IsBoundedAtImInfty (H₂ ∣[(2 : ℤ)] γ)
       apply subset_trans _ hs
       simp only [Set.singleton_subset_iff, Set.mem_insert_iff, Set.mem_singleton_iff, true_or,
         Set.insert_subset_insert]
-    simp only [top_le_iff.mp <| SL2Z_generate.symm ▸ (Subgroup.closure_le s).mpr hs2,
-      Subgroup.mem_top]
+    simp only [Subgroup.mem_top, top_le_iff.mp <|
+      SpecialLinearGroup.SL2Z_generators ▸ (Subgroup.closure_le s).mpr hs2]
 
 theorem isBoundedAtImInfty_H₂_slash :
     ∀ A ∈ 𝒮ℒ, IsBoundedAtImInfty (H₂ ∣[(2 : ℤ)] (A : GL (Fin 2) ℝ)) := by

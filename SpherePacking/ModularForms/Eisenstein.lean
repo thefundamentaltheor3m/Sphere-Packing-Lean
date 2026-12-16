@@ -13,7 +13,6 @@ public import SpherePacking.ModularForms.ResToImagAxis
 
 import Mathlib.NumberTheory.ModularForms.EisensteinSeries.E2.Summable
 import SpherePacking.ModularForms.E2
-import SpherePacking.ModularForms.exp_lems
 import SpherePacking.ModularForms.tsumderivWithin
 
 /-! # The Eisenstein series `E₄` and `E₆`
@@ -26,10 +25,7 @@ and `E₆` needed by the project (the quotients `φ₀`, `φ₂'`, `φ₄'` by `
 
 * `E₄_periodic`, `E₆_periodic`, `E₄_S_transform`, `E₆_S_transform`: pointwise transformation laws
   under the generators of `SL(2, ℤ)`.
-* `E4_q_exp`, `E4_q_exp_zero`, `E6_q_exp_zero`: explicit `q`-expansion coefficients
-  (`240 · σ₃` for `E₄`).
-* `Ek_ne_zero`, `E4_ne_zero`, `E6_ne_zero`: non-vanishing, via mathlib's
-  `EisensteinSeries.E_ne_zero`.
+* `E4_q_exp`: the `q`-expansion coefficients of `E₄` (`240 · σ₃`).
 * `E₂_sigma_qexp`, `E₄_sigma_qexp`: the `q`-expansions `E₂ = 1 - 24 ∑ σ₁(n) qⁿ` and
   `E₄ = 1 + 240 ∑ σ₃(n) qⁿ` written with `cexp (2πinz)`, together with the summability and
   derivative bounds `sigma_qexp_summable_generic`, `sigma_qexp_deriv_bound_generic` for the
@@ -91,7 +87,7 @@ lemma E₆_S_transform (z : ℍ) : E₆ (ModularGroup.S • z) = z ^ (6 : ℕ) *
   field_simp [ne_zero z] at h
   exact h
 
-/-! ## `q`-expansion coefficients and non-vanishing -/
+/-! ## `q`-expansion coefficients -/
 
 /-- The project's `Γ(1)`-typed `E₄` equals Mathlib's `𝒮ℒ`-typed `ModularForm.E₄` as functions. -/
 lemma E₄_coe : (E₄ : ℍ → ℂ) = ModularForm.E₄ := rfl
@@ -106,20 +102,6 @@ lemma E4_q_exp : (fun m => (qExpansion 1 E₄).coeff m) =
   split
   · rfl
   · simp [bernoulli, bernoulli'_four]; ring
-
-lemma E4_q_exp_zero : (qExpansion 1 E₄).coeff 0 = 1 :=
-  E₄_coe ▸ EisensteinSeries.E_qExpansion_coeff_zero (by norm_num) (by decide)
-
-lemma E6_q_exp_zero : (qExpansion 1 E₆).coeff 0 = 1 :=
-  E₆_coe ▸ EisensteinSeries.E_qExpansion_coeff_zero (by norm_num) (by decide)
-
-lemma Ek_ne_zero (k : ℕ) (hk : 3 ≤ (k : ℤ)) (hk2 : Even k) : E k hk ≠ 0 := by
-  have h := EisensteinSeries.E_ne_zero (k := k) (by exact_mod_cast hk) hk2
-  rw [DFunLike.ne_iff] at h ⊢; exact h
-
-lemma E4_ne_zero : E₄ ≠ 0 := Ek_ne_zero 4 (by norm_num) (by decide)
-
-lemma E6_ne_zero : E₆ ≠ 0 := Ek_ne_zero 6 (by norm_num) (by decide)
 
 /-! ## `q`-expansions in terms of `cexp (2πinz)`
 
@@ -287,7 +269,7 @@ theorem E₂_imag_axis_real : ResToImagAxis.Real E₂ := by
       (1 - cexp (2 * ↑Real.pi * Complex.I * n * z)) := by
     set r : ℂ := cexp (2 * ↑Real.pi * Complex.I * z) with hr
     have hr_norm : ‖r‖ < 1 := by
-      simpa [hr] using exp_upperHalfPlane_lt_one z
+      simpa [hr] using norm_exp_two_pi_I_lt_one z
     have hs : Summable fun n : ℕ => (n : ℂ) * r ^ n / (1 - r ^ n) := by
       simpa [pow_one] using
         (summable_norm_pow_mul_geometric_div_one_sub (k := 1) (r := r) hr_norm)

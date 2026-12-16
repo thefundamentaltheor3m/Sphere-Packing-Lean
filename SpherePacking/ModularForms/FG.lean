@@ -12,14 +12,16 @@ public import SpherePacking.ModularForms.JacobiTheta.MDifferentiable
 
 import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
 import Mathlib.NumberTheory.ModularForms.RamanujanFormula
+import Mathlib.Topology.Order.AtTopBotIxx
+import Mathlib.Topology.Order.MonotoneConvergence
 import SpherePacking.ForMathlib.MDifferentiableFunProp
+import SpherePacking.ForMathlib.SpecificLimits
 import SpherePacking.ModularForms.Delta
 import SpherePacking.ModularForms.Derivative
 import SpherePacking.ModularForms.E2
 import SpherePacking.ModularForms.EisensteinAsymptotics
 import SpherePacking.ModularForms.JacobiTheta.Derivative
 import SpherePacking.ModularForms.JacobiTheta.JacobiIdentity
-import SpherePacking.ModularForms.QExpansion
 import SpherePacking.Tactic.NormNumI
 import SpherePacking.Tactic.TendstoCont
 
@@ -298,10 +300,16 @@ section AsymptoticAnalysis
 /-- If `‖a m‖ ≤ (m + 1) ^ p` for all `m`, then `∑' m, a m qᵐ → a 0` as `im(z) → ∞`. -/
 private theorem qexp_tendsto_of_poly_bound {a : ℕ → ℂ} {p : ℕ}
     (hbound : ∀ m, ‖a m‖ ≤ ((m + 1 : ℕ) : ℝ) ^ p) :
-    Tendsto (fun z : ℍ ↦ ∑' m : ℕ, a m * cexp (2 * π * I * z * m)) atImInfty (nhds (a 0)) :=
-  QExp.tendsto_nat a <| .of_nonneg_of_le (fun _ ↦ by positivity)
-    (fun m ↦ mul_le_mul_of_nonneg_right (hbound m) (Real.exp_nonneg _))
-    (by exact_mod_cast summable_pow_shift p)
+    Tendsto (fun z : ℍ ↦ ∑' m : ℕ, a m * cexp (2 * π * I * z * m)) atImInfty (nhds (a 0)) := by
+  have ha : a =O[atTop] fun m ↦ (↑(m ^ p) : ℝ) := by
+    refine .of_bound (2 ^ p) ((eventually_ge_atTop 1).mono fun m hm ↦ (hbound m).trans ?_)
+    rw [Real.norm_natCast, Nat.cast_pow, ← mul_pow]
+    gcongr
+    exact_mod_cast (by lia : m + 1 ≤ 2 * m)
+  refine tendsto_atImInfty_of_hasSum_qExpansion one_pos fun z ↦ ?_
+  convert (summable_real_norm_mul_geometric_of_norm_lt_one
+    (Function.Periodic.norm_qParam_lt_one one_pos z.im_pos) ha).of_norm.hasSum using 4 with m
+  simp [Function.Periodic.qParam, ← Complex.exp_natCast_mul, mul_comm]
 
 /-- If `f / g → c ≠ 0` as `im(z) → ∞`, then `f` is eventually nonzero. -/
 private lemma eventually_ne_zero_of_tendsto_div {f g : ℍ → ℂ} {c : ℂ} (hc : c ≠ 0)
@@ -554,8 +562,6 @@ imaginary axis with right limit `18 π⁻²` at `0`, so it stays strictly below 
 theorem FG_inequality_2 {t : ℝ} (ht : 0 < t) :
     FReal t - 18 * (π ^ (-2 : ℤ)) * GReal t < 0 := by
   have hlt : FmodGReal t < 18 * (π ^ (-2 : ℤ)) :=
-    (FmodG_strictAntiOn (half_pos ht) ht (half_lt_self ht)).trans_le <|
-      ge_of_tendsto FmodG_rightLimitAt_zero <| by
-        filter_upwards [Ioo_mem_nhdsGT (half_pos ht)] with s hs
-        exact (FmodG_strictAntiOn hs.1 (half_pos ht) hs.2).le
+    (Set.strictAntiOn_iff_strictAnti.mp FmodG_strictAntiOn).gt_of_tendsto
+      ((tendsto_comp_coe_Ioi_atBot ..).mpr FmodG_rightLimitAt_zero) ⟨t, ht⟩
   exact sub_neg.mpr ((div_lt_iff₀ (G_imag_axis_pos.2 t ht)).mp hlt)
