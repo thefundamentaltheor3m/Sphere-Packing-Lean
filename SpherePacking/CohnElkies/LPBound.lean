@@ -10,7 +10,6 @@ public import SpherePacking.Basic.SpherePacking
 
 import SpherePacking.Basic.PeriodicPacking
 import SpherePacking.CohnElkies.Prereqs
-import SpherePacking.ForMathlib.VolumeOfBalls
 
 /-!
 # The Cohn–Elkies Linear Programming Bound
@@ -537,12 +536,12 @@ theorem LinearProgrammingBound' (hd : 0 < d) (hf : Summable f) :
     (P.numReps' hd hD_isBounded)^2 * (𝓕 f 0).re / ZLattice.covolume P.lattice by
     rw [hP]
     rw [ge_iff_le] at hCalc
-    have vol_pos := EuclideanSpace.volume_ball_pos (0 : EuclideanSpace ℝ (Fin d)) one_half_pos
+    have vol_pos := measure_ball_pos volume (0 : EuclideanSpace ℝ (Fin d)) one_half_pos
     have vol_ne_zero : volume (ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2)) ≠ 0 :=
       Ne.symm (ne_of_lt vol_pos)
     have vol_ne_top : volume (ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2)) ≠ ∞ := by
       rw [← lt_top_iff_ne_top]
-      exact EuclideanSpace.volume_ball_lt_top 0
+      exact measure_ball_lt_top
     cases eq_or_ne (𝓕 f 0) 0
     · case inl h𝓕f =>
       rw [h𝓕f, zero_re]

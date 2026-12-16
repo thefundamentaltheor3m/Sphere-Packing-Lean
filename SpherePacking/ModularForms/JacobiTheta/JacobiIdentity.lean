@@ -217,14 +217,9 @@ lemma Δ_eq_H₂_H₃_H₄ (τ : ℍ) :
   obtain ⟨c, hc_pw⟩ := theta_prod_sq_proportional
   have hc_eq : c = 256 := by
     have hD_asymp : Tendsto (fun z : ℍ ↦ Δ z / cexp (2 * ↑π * I * ↑z))
-        atImInfty (nhds 1) := by
-      have h_eq : ∀ z : ℍ, Δ z / cexp (2 * ↑π * I * ↑z) =
-          ∏' (n : ℕ), (1 - cexp (2 * ↑π * I * (↑n + 1) * ↑z)) ^ 24 := by
-        intro z
-        rw [Δ_eq_cexp_prod]
-        rw [mul_div_cancel_left₀ _ (Complex.exp_ne_zero _)]
-      simp_rw [h_eq]
-      exact Δ_boundedfactor
+        atImInfty (nhds 1) :=
+      tendsto_atImInfty_tprod_one_sub_eta_q_pow.congr fun z ↦ by
+        simp [discriminant_eq_q_prod, Function.Periodic.qParam]
     have hP_asymp : Tendsto (fun z : ℍ ↦ theta_prod_sq z / cexp (2 * ↑π * I * ↑z))
         atImInfty (nhds 256) := by
       have h_rewrite : ∀ z : ℍ, theta_prod_sq z / cexp (2 * ↑π * I * ↑z) =

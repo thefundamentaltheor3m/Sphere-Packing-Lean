@@ -4,9 +4,9 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 import Mathlib.Analysis.Calculus.UniformLimitsDeriv
+import Mathlib.Analysis.Complex.UpperHalfPlane.Exp
 import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.Topology.ContinuousMap.Bounded.Normed
-import SpherePacking.ModularForms.exp_lems
 
 /-!
 # Termwise differentiation of series
@@ -88,7 +88,7 @@ theorem iter_deriv_comp_bound3 (K : Set ℂ) (hK1 : K ⊆ {z : ℂ | 0 < z.im}) 
     rw [BoundedContinuousFunction.norm_lt_iff_of_compact]
     · intro x; rw [BoundedContinuousFunction.mkOfCompact_apply]; simp_rw [cts_exp_two_pi_n]
       simp only [ContinuousMap.coe_mk]
-      apply exp_upperHalfPlane_lt_one ⟨x.1, hK1 x.2⟩
+      apply norm_exp_two_pi_I_lt_one ⟨x.1, hK1 x.2⟩
     linarith
   have hr2 : 0 ≤ r := by apply norm_nonneg _
   have hu : Summable fun n : ℕ => ‖((2 * ↑π * Complex.I * n) ^ (k) * r ^ n)‖ :=

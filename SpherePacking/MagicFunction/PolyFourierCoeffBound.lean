@@ -52,9 +52,6 @@ theorem hpoly' : (fun n : ℕ ↦ c (n + n₀)) =O[atTop] fun n : ℕ ↦ (n ^ k
 
 section aux
 
-private lemma one_sub_exp_le_norm (x : ℂ) : 1 - rexp x.re ≤ ‖1 - cexp x‖ := by
-  simpa [Complex.norm_exp] using norm_sub_norm_le 1 (cexp x)
-
 private lemma one_sub_exp_pos {r : ℝ} (hr : 0 < r) (n : ℕ+) : 0 < 1 - rexp (-r * n) := by
   simp [hr]
 
@@ -108,7 +105,7 @@ private lemma le_norm_Δ :
       (multipliable_one_sub_exp_pow pi_pos) hm.norm
     rw [norm_pow]
     refine pow_le_pow_left₀ (one_sub_exp_pos pi_pos n).le
-      (le_trans ?_ (one_sub_exp_le_norm _)) 24
+      (le_trans ?_ (Complex.one_sub_rexp_re_le _)) 24
     have h : (2 * π * I * n * z).re = -2 * π * n * z.im := by simp
     rw [h]
     refine sub_le_sub_left (Real.exp_le_exp.2 ?_) 1
