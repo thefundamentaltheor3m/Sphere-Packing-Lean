@@ -380,10 +380,7 @@ theorem goal1' {s : Set ℂ} (h : γ.IsPiecewiseC1) (F : ℂ → ℂ)
       exact ht
   _ = F (γ (pieces (Fin.last n))) - F (γ (pieces 0)) := sorry
   _ = _ := by
-    congr 1
-    · rw [hlast]
-      sorry
-    · sorry
+    congr 1 <;> simp [hfirst, hlast]
 
 --maybe use HasDerivWithIn?
 theorem goal2 {s : Set ℂ} {γ : Path a a} (h : γ.IsPiecewiseC1)
