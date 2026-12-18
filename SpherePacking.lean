@@ -23,8 +23,10 @@ public import SpherePacking.ForMathlib.SpecificLimits
 public import SpherePacking.ForMathlib.VolumeOfBalls
 public import SpherePacking.ForMathlib.ZLattice
 public import SpherePacking.ForMathlib.tprod
+public import SpherePacking.MagicFunction.AnalyticContinuation
 public import SpherePacking.MagicFunction.IntegralParametrisations
 public import SpherePacking.MagicFunction.PolyFourierCoeffBound
+public import SpherePacking.MagicFunction.a.AnalyticContinuation
 public import SpherePacking.MagicFunction.a.Basic
 public import SpherePacking.MagicFunction.a.Defs
 public import SpherePacking.MagicFunction.a.Eigenfunction
@@ -42,9 +44,11 @@ public import SpherePacking.MagicFunction.a.IntegralEstimates.I6
 public import SpherePacking.MagicFunction.a.Phi
 public import SpherePacking.MagicFunction.a.Schwartz
 public import SpherePacking.MagicFunction.a.SpecialValues
+public import SpherePacking.MagicFunction.b.AnalyticContinuation
 public import SpherePacking.MagicFunction.b.Basic
 public import SpherePacking.MagicFunction.b.Defs
 public import SpherePacking.MagicFunction.b.Eigenfunction
+public import SpherePacking.MagicFunction.b.Holomorphy
 public import SpherePacking.MagicFunction.b.Psi
 public import SpherePacking.MagicFunction.b.PsiBounds
 public import SpherePacking.MagicFunction.b.Schwartz
