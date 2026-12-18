@@ -153,6 +153,29 @@ lemma z₆'_eq_of_mem {t : ℝ} (ht : t ∈ Ici 1) : z₆' t = I * t := by
 
 end eq_of_mem
 
+section continuous
+
+@[fun_prop]
+theorem continuous_z₁' : Continuous z₁' := by fun_prop [z₁', z₁]
+
+@[fun_prop]
+theorem continuous_z₂' : Continuous z₂' := by fun_prop [z₂', z₂]
+
+@[fun_prop]
+theorem continuous_z₃' : Continuous z₃' := by fun_prop [z₃', z₃]
+
+@[fun_prop]
+theorem continuous_z₄' : Continuous z₄' := by fun_prop [z₄', z₄]
+
+@[fun_prop]
+theorem continuous_z₅' : Continuous z₅' := by fun_prop [z₅', z₅]
+
+@[fun_prop]
+theorem continuous_z₆' : Continuous z₆' :=
+  (by fun_prop [z₆] : Continuous z₆).comp ((continuous_const.max continuous_id).subtype_mk _)
+
+end continuous
+
 section transforms_mem
 
 open Matrix Matrix.SpecialLinearGroup UpperHalfPlane ModularGroup
@@ -174,7 +197,7 @@ lemma neg_inv_one_add_eq_ST_coe (z : ℍ) :
 
 lemma neg_inv_one_add_mem (z : ℍ) : 0 < (-1 / ((z : ℂ) + 1)).im := by
   rw [neg_inv_one_add_eq_ST_coe, coe_im]
-  exact ((S * T) • z).2
+  exact ((S * T) • z).coe_im_pos
 
 lemma neg_inv_one_add_eq_ST (z : ℍ) :
     ⟨-1 / ((z : ℂ) + 1), neg_inv_one_add_mem z⟩ = (S * T) • z := by
@@ -188,7 +211,7 @@ lemma neg_inv_eq_S_coe (z : ℍ) :
 
 lemma neg_inv_mem (z : ℍ) : 0 < (-1 / (z : ℂ)).im := by
   rw [neg_inv_eq_S_coe, coe_im]
-  exact (S • z).2
+  exact (S • z).coe_im_pos
 
 lemma neg_inv_eq_S (z : ℍ) :
     ⟨-1 / (z : ℂ), neg_inv_mem z⟩ = S • z := by

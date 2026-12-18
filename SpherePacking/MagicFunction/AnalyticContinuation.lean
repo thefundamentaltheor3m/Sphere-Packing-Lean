@@ -8,8 +8,10 @@ module
 public import Mathlib.Analysis.Calculus.DSlope
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.Complex.RemovableSingularity
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.ExpDecay
@@ -40,7 +42,7 @@ section ExpDecay
 
 /-! ### Integrals `∫₀^∞ f(t) e^{-st} dt` of functions of exponential order -/
 
-variable {f : ℝ → ℂ} {r : ℝ} {s w : ℂ}
+variable {f : ℝ → ℂ} {r c : ℝ} {s w : ℂ}
 
 /-- If `f = O(e^{rt})` and `r < r'`, then `t f(t) = O(e^{r't})`. -/
 theorem ofReal_mul_isBigO_exp (hO : f =O[atTop] fun t ↦ rexp (r * t)) {r' : ℝ} (hr : r < r') :
@@ -48,31 +50,33 @@ theorem ofReal_mul_isBigO_exp (hO : f =O[atTop] fun t ↦ rexp (r * t)) {r' : �
   simpa [← Real.exp_add, ← add_mul] using
     (isBigO_ofReal_left.2 (isLittleO_pow_exp_pos_mul_atTop 1 (sub_pos.2 hr)).isBigO).mul hO
 
-/-- If `f` is locally integrable on `[0, ∞)` and `O(e^{rt})`, then `f(t) e^{-st}` is integrable
-on `(0, ∞)` for `r < re s`. This is a complex-parameter version of
+/-- If `f` is locally integrable on `[c, ∞)` and `O(e^{rt})`, then `f(t) e^{-st}` is integrable
+on `(c, ∞)` for `r < re s`. This is a complex-parameter version of
 `integrableOn_exp_neg_smul_of_isBigO_exp`. -/
-theorem integrableOn_mul_cexp_neg_mul (hf : LocallyIntegrableOn f (Ici 0))
+theorem integrableOn_mul_cexp_neg_mul (hf : LocallyIntegrableOn f (Ici c))
     (hO : f =O[atTop] fun t ↦ rexp (r * t)) (hs : r < s.re) :
-    IntegrableOn (fun t : ℝ ↦ f t * cexp (-s * t)) (Ioi 0) :=
+    IntegrableOn (fun t : ℝ ↦ f t * cexp (-s * t)) (Ioi c) :=
   .mono_set ((integrableOn_exp_neg_smul_of_isBigO_exp hf hO hs).congr'
     (hf.aestronglyMeasurable.mul (by fun_prop))
     (.of_forall fun t ↦ by simp [Complex.norm_exp, mul_comm])) Set.Ioi_subset_Ici_self
 
-/-- If `f` is locally integrable on `[0, ∞)` and `O(e^{rt})`, then `z ↦ ∫₀^∞ f(t) e^{-zt} dt`
-may be differentiated under the integral sign at every `s` with `r < re s`. -/
-theorem hasDerivAt_integral_mul_cexp_neg_mul (hf : LocallyIntegrableOn f (Ici 0))
+/-- If `f` is locally integrable on `[c, ∞)`, `c ≥ 0`, and `O(e^{rt})`, then
+`z ↦ ∫_c^∞ f(t) e^{-zt} dt` may be differentiated under the integral sign at every `s` with
+`r < re s`. -/
+theorem hasDerivAt_integral_mul_cexp_neg_mul (hc : 0 ≤ c) (hf : LocallyIntegrableOn f (Ici c))
     (hO : f =O[atTop] fun t ↦ rexp (r * t)) (hs : r < s.re) :
-    HasDerivAt (fun z : ℂ ↦ ∫ t in Ioi 0, f t * cexp (-z * t))
-      (∫ t in Ioi 0, -(t * f t * cexp (-s * t))) s := by
+    HasDerivAt (fun z : ℂ ↦ ∫ t in Ioi c, f t * cexp (-z * t))
+      (∫ t in Ioi c, -(t * f t * cexp (-s * t))) s := by
   obtain ⟨σ, hrσ, hσs⟩ := exists_between hs
   obtain ⟨r', hrr', hr'σ⟩ := exists_between hrσ
   have hfm := hf.aestronglyMeasurable.mono_set Set.Ioi_subset_Ici_self
-  refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume.restrict (Ioi 0))
+  refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume.restrict (Ioi c))
     (F := fun z t ↦ f t * cexp (-z * t)) (F' := fun z t ↦ -(t * f t * cexp (-z * t)))
     (bound := fun t ↦ ‖t * f t * cexp (-σ * t)‖)
     ((isOpen_lt continuous_const continuous_re).mem_nhds hσs) (.of_forall fun z ↦ by fun_prop)
     (integrableOn_mul_cexp_neg_mul hf hO hs) (by fun_prop) ?_ ?_ ?_).2
-  · refine (ae_restrict_iff' measurableSet_Ioi).2 (.of_forall fun t (ht : 0 < t) z hz ↦ ?_)
+  · refine (ae_restrict_iff' measurableSet_Ioi).2 (.of_forall fun t (ht : c < t) z hz ↦ ?_)
+    have ht0 : 0 ≤ t := hc.trans ht.le
     simp only [norm_neg, norm_mul, Complex.norm_exp, re_mul_ofReal, neg_re, ofReal_re]
     gcongr
     exact hz.le
@@ -81,12 +85,12 @@ theorem hasDerivAt_integral_mul_cexp_neg_mul (hf : LocallyIntegrableOn f (Ici 0)
   · exact .of_forall fun t z _ ↦
       (((hasDerivAt_neg z).mul_const (t : ℂ)).cexp.const_mul (f t)).congr_deriv (by ring)
 
-/-- If `f` is locally integrable on `[0, ∞)` and `O(e^{rt})`, then `z ↦ ∫₀^∞ f(t) e^{-zt} dt` is
-analytic on the half-plane `r < re z`. -/
-theorem analyticOnNhd_integral_mul_cexp_neg_mul (hf : LocallyIntegrableOn f (Ici 0))
-    (hO : f =O[atTop] fun t ↦ rexp (r * t)) :
-    AnalyticOnNhd ℂ (fun z : ℂ ↦ ∫ t in Ioi 0, f t * cexp (-z * t)) {z | r < z.re} :=
-  DifferentiableOn.analyticOnNhd (fun _ hz ↦ (hasDerivAt_integral_mul_cexp_neg_mul hf hO hz)
+/-- If `f` is locally integrable on `[c, ∞)`, `c ≥ 0`, and `O(e^{rt})`, then
+`z ↦ ∫_c^∞ f(t) e^{-zt} dt` is analytic on the half-plane `r < re z`. -/
+theorem analyticOnNhd_integral_mul_cexp_neg_mul (hc : 0 ≤ c)
+    (hf : LocallyIntegrableOn f (Ici c)) (hO : f =O[atTop] fun t ↦ rexp (r * t)) :
+    AnalyticOnNhd ℂ (fun z : ℂ ↦ ∫ t in Ioi c, f t * cexp (-z * t)) {z | r < z.re} :=
+  DifferentiableOn.analyticOnNhd (fun _ hz ↦ (hasDerivAt_integral_mul_cexp_neg_mul hc hf hO hz)
     |>.differentiableAt.differentiableWithinAt) (isOpen_lt continuous_const continuous_re)
 
 /-- `t e^{-wt}` is integrable on `(0, ∞)` for `0 < re w`. -/
@@ -101,7 +105,7 @@ theorem integral_ofReal_mul_cexp_neg_mul (hw : 0 < w.re) :
     ∫ t in Ioi (0 : ℝ), (t : ℂ) * cexp (-w * t) = 1 / w ^ 2 := by
   /- Both sides are minus the derivative at `w` of `z ↦ ∫₀^∞ e^{-zt} dt = 1 / z`. -/
   rw [← neg_inj, ← integral_neg, one_div]
-  convert (hasDerivAt_integral_mul_cexp_neg_mul (f := fun _ ↦ 1) (r := 0) ?_ ?_ hw).unique
+  convert (hasDerivAt_integral_mul_cexp_neg_mul (f := fun _ ↦ 1) (r := 0) le_rfl ?_ ?_ hw).unique
     ((hasDerivAt_inv (ne_zero_of_re_pos hw)).congr_of_eventuallyEq ?_)
   · rw [mul_one]
   · exact (locallyIntegrable_const 1).locallyIntegrableOn _
@@ -110,6 +114,42 @@ theorem integral_ofReal_mul_cexp_neg_mul (hw : 0 < w.re) :
     simpa using integral_exp_mul_complex_Ioi (a := -z) (by simpa using hz) 0
 
 end ExpDecay
+
+section Contour
+
+open scoped Interval
+
+/-- Differentiation under the integral sign over a compact contour: if `f` is integrable on
+`[0, 1]` and `z` is continuous there, then `s ↦ ∫₀¹ f(t) e^{πisz(t)} dt` is entire. -/
+theorem differentiable_intervalIntegral_mul_cexp {f z : ℝ → ℂ}
+    (hf : IntervalIntegrable f volume 0 1) (hz : ContinuousOn z (Set.Icc 0 1)) :
+    Differentiable ℂ fun s : ℂ ↦ ∫ t in (0 : ℝ)..1, f t * cexp (π * I * s * z t) := by
+  have hfm : AEStronglyMeasurable f (volume.restrict (Ι (0 : ℝ) 1)) := hf.def'.aestronglyMeasurable
+  have hzm : AEStronglyMeasurable z (volume.restrict (Ι (0 : ℝ) 1)) := by
+    rw [uIoc_of_le zero_le_one]
+    exact (hz.mono Set.Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc
+  intro s₀
+  have hzc : ContinuousOn (fun p : ℂ × ℝ ↦ z p.2) (Metric.closedBall s₀ 1 ×ˢ Set.Icc 0 1) :=
+    hz.comp continuousOn_snd fun _ hp ↦ hp.2
+  obtain ⟨K, hK⟩ := ((isCompact_closedBall s₀ 1).prod isCompact_Icc).exists_bound_of_continuousOn
+    (f := fun p : ℂ × ℝ ↦ π * I * z p.2 * cexp (π * I * p.1 * z p.2))
+    ((continuousOn_const.mul hzc).mul ((continuousOn_const.mul continuousOn_fst).mul hzc).cexp)
+  refine (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (F' := fun s t ↦ f t * (π * I * z t * cexp (π * I * s * z t)))
+    (bound := fun t ↦ ‖f t‖ * K) (Metric.ball_mem_nhds s₀ one_pos)
+    (.of_forall fun s ↦ by fun_prop) ?_ (by fun_prop) ?_ (hf.norm.mul_const _) ?_)
+    |>.2.differentiableAt
+  · refine hf.mul_continuousOn ?_
+    rw [Set.uIcc_of_le zero_le_one]
+    exact (continuousOn_const.mul hz).cexp
+  · refine .of_forall fun t ht s hs ↦ ?_
+    rw [norm_mul]
+    gcongr
+    exact hK (s, t) ⟨Metric.ball_subset_closedBall hs, Set.Ioc_subset_Icc_self (by simpa using ht)⟩
+  · refine .of_forall fun t _ s _ ↦ ?_
+    exact (((hasDerivAt_const_mul _).mul_const _).cexp.const_mul _).congr_deriv (by ring)
+
+end Contour
 
 /-- The main term `P(t) = ∑_{k=0}^n (a_k + t b_k) e^{2πkt}` of `ψ(it)` as `t → ∞`. -/
 noncomputable def expPoly (n : ℕ) (a b : ℕ → ℂ) (t : ℝ) : ℂ :=
@@ -206,7 +246,7 @@ theorem analyticOnNhd_integral_sub_expPoly
     AnalyticOnNhd ℂ (fun s : ℂ ↦ ∫ t in Ioi (0 : ℝ),
       (ψ (I * t) - expPoly n a b t) * cexp (-π * s * t)) {s | -C / π < s.re} := by
   simpa only [Function.comp_def, Pi.sub_apply, neg_mul] using
-    (analyticOnNhd_integral_mul_cexp_neg_mul
+    (analyticOnNhd_integral_mul_cexp_neg_mul le_rfl
       (hloc.sub (continuous_expPoly.locallyIntegrable.locallyIntegrableOn _)) hexp).comp
       (fun _ _ ↦ by fun_prop : AnalyticOnNhd ℂ (fun s : ℂ ↦ π * s) _)
       fun s hs ↦ by simpa [re_ofReal_mul] using (div_lt_iff₀' pi_pos).1 hs
