@@ -452,7 +452,7 @@ private lemma H_sum_sq_T_action : (H_sum_sq ∣[(4 : ℤ)] T) = H_sum_sq := by
 
 private lemma H_sum_sq_SL2Z_invariant :
     ∀ γ : SL(2, ℤ), H_sum_sq ∣[(4 : ℤ)] γ = H_sum_sq :=
-  slashaction_generators_SL2Z H_sum_sq 4 H_sum_sq_S_action H_sum_sq_T_action
+  slash_action_generators_SL2Z H_sum_sq_S_action H_sum_sq_T_action
 
 private lemma isBoundedAtImInfty_H_sum_sq : IsBoundedAtImInfty H_sum_sq := by
   have : H_sum_sq = H₂ * H₂ + H₂ * H₄ + H₄ * H₄ := by ext z; simp [H_sum_sq, sq]
@@ -474,21 +474,14 @@ private noncomputable def H_sum_sq_MF : ModularForm Γ(1) 4 := {
 
 /-- `E₄ = H₂ ^ 2 + H₂ * H₄ + H₄ ^ 2`. -/
 theorem E₄_eq_H_sum_sq : _root_.E₄.toFun = H_sum_sq := by
-  have h_toFun : (_root_.E₄ - H_sum_sq_MF).toFun = _root_.E₄.toFun - H_sum_sq := by
-    ext z; simp [H_sum_sq_MF, H_sum_sq_SIF]; rfl
-  have h_diff_tendsto : Tendsto (_root_.E₄ - H_sum_sq_MF).toFun atImInfty (nhds 0) := by
-    rw [h_toFun]
-    change Tendsto (fun z ↦ _root_.E₄.toFun z - H_sum_sq z) atImInfty (nhds 0)
+  have h_tendsto : Tendsto (_root_.E₄ - H_sum_sq_MF).toFun atImInfty (𝓝 0) := by
+    change Tendsto (fun z ↦ _root_.E₄.toFun z - H_sum_sq z) atImInfty (𝓝 0)
     simpa using E₄_tendsto_one_atImInfty.sub H_sum_sq_tendsto
-  have h_cusp : IsCuspForm Γ(1) 4 (_root_.E₄ - H_sum_sq_MF) := by
-    rw [IsCuspForm_iff_coeffZero_eq_zero, qExpansion_coeff]; simp
-    exact IsZeroAtImInfty.cuspFunction_apply_zero h_diff_tendsto (by norm_num : (0 : ℝ) < 1)
-  have h_zero := IsCuspForm_weight_lt_eq_zero 4 (by norm_num) (_root_.E₄ - H_sum_sq_MF) h_cusp
-  funext z
-  have hz : _root_.E₄.toFun z = (H_sum_sq_MF : ℍ → ℂ) z := by
-    simpa [sub_eq_zero] using DFunLike.congr_fun h_zero z
-  change _root_.E₄.toFun z = H_sum_sq z
-  exact hz
+  have h_zero : (_root_.E₄ - H_sum_sq_MF).toFun = 0 :=
+    congr_arg (·.toFun) (rank_zero_iff_forall_zero.mp (cuspform_weight_lt_12_zero 4 (by norm_num))
+      (cuspFormOfSIFTendstoZero (_root_.E₄ - H_sum_sq_MF).toSlashInvariantForm
+        (_root_.E₄ - H_sum_sq_MF).holo' h_tendsto))
+  exact sub_eq_zero.mp h_zero
 
 /-- `E₄_eq_H_sum_sq` for Mathlib's `ModularForm.E₄`, the same function on `ℍ`. -/
 theorem E₄_coe_eq_H_sum_sq : ⇑ModularForm.E₄ = H_sum_sq := E₄_eq_H_sum_sq

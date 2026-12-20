@@ -2,10 +2,10 @@ module
 
 public import Mathlib.NumberTheory.ModularForms.Basic
 
+import Mathlib.NumberTheory.ModularForms.Identities
 import Mathlib.NumberTheory.ModularForms.QExpansion
 import SpherePacking.ForMathlib.AtImInfty
 import SpherePacking.ForMathlib.QSeriesBounds
-import SpherePacking.ModularForms.SlashActionAuxil
 
 /-!
 # Restriction to the Imaginary Axis
@@ -92,7 +92,8 @@ theorem ResToImagAxis.SlashActionS (F : ℍ → ℂ) (k : ℤ) {t : ℝ} (ht : 0
   have h : mk (-z)⁻¹ z.im_inv_neg_coe_pos = z' :=
     UpperHalfPlane.ext (by simp [hzdef, hz'def, mul_comm])
   simpa [ResToImagAxis, ht, hz'def] using (by
-    rw [modular_slash_S_apply, h]; simp [hzdef, mul_zpow I (t : ℂ) (-k), mul_comm (F z')] :
+    rw [SlashInvariantForm.slash_S_apply, h]
+    simp [hzdef, mul_zpow I (t : ℂ) (-k), mul_comm (F z')] :
     (F ∣[k] S) z = I ^ (-k) * t ^ (-k) * F z')
 
 theorem ResToImagAxis.SlashActionS' (F : ℍ → ℂ) (k : ℤ) {t : ℝ} (ht : 0 < t) :
@@ -118,7 +119,7 @@ theorem ResToImagAxis.one_div_eq_S_smul (F : ℍ → ℂ) {t : ℝ} (ht : 0 < t)
     have hne : (I : ℂ) * t ≠ 0 := mul_ne_zero I_ne_zero (ofReal_ne_zero.mpr ht.ne')
     field_simp [hne, I_sq]
     ring_nf
-    simp only [I_sq, mul_neg, mul_one]
+    simp only [I_sq]
   simp only [Function.resToImagAxis, ResToImagAxis, ht_inv, ↓reduceDIte, hS_z]
   congr 1; apply UpperHalfPlane.ext
   simp only [div_eq_mul_inv, mul_comm I, one_mul, ofReal_inv]

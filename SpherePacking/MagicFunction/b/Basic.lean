@@ -162,8 +162,6 @@ section Eq₀
 Express the Jⱼ in a similar manner to the Iⱼ, with ψS being the analogue of φ₀.
 -/
 
-private lemma aux_I :  I ≠ 0 := by norm_num
-
 lemma J₁'_eq₀ (s : ℝ) : J₁' s = ∫ t in (0 : ℝ)..1,
     I * ψS' (-1 / ((z₁' t) + (1 : ℂ))) * ((z₁' t) + (1 : ℂ)) ^ 2 * cexp (π * I * s * (z₁' t)) := by
   rw [J₁', J₁'Complex, Ψ₁_def, Ψ₁'_def]

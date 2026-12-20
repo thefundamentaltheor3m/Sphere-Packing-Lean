@@ -1,4 +1,4 @@
-module  -- shake: keep-all --deprecated_module: ignore
+module -- shake: keep-all -- deprecated_module: ignore
 
 public import SpherePacking.Basic.E8
 public import SpherePacking.Basic.PeriodicPacking
@@ -20,7 +20,6 @@ public import SpherePacking.ForMathlib.RadialSchwartz.Multidimensional
 public import SpherePacking.ForMathlib.RadialSchwartz.SchwartzMap
 public import SpherePacking.ForMathlib.SlashActions
 public import SpherePacking.ForMathlib.SpecificLimits
-public import SpherePacking.ForMathlib.VolumeOfBalls
 public import SpherePacking.ForMathlib.ZLattice
 public import SpherePacking.ForMathlib.tprod
 public import SpherePacking.MagicFunction.AnalyticContinuation
@@ -62,17 +61,14 @@ public import SpherePacking.ModularForms.E2
 public import SpherePacking.ModularForms.Eisenstein
 public import SpherePacking.ModularForms.EisensteinAsymptotics
 public import SpherePacking.ModularForms.FG
-public import SpherePacking.ModularForms.IsCuspForm
 public import SpherePacking.ModularForms.JacobiTheta.Basic
 public import SpherePacking.ModularForms.JacobiTheta.Defs
 public import SpherePacking.ModularForms.JacobiTheta.Derivative
 public import SpherePacking.ModularForms.JacobiTheta.JacobiIdentity
 public import SpherePacking.ModularForms.JacobiTheta.MDifferentiable
 public import SpherePacking.ModularForms.PhiTransform
-public import SpherePacking.ModularForms.QExpansion
 public import SpherePacking.ModularForms.ResToImagAxis
 public import SpherePacking.ModularForms.SlashActionAuxil
-public import SpherePacking.ModularForms.exp_lems
 public import SpherePacking.ModularForms.tsumderivWithin
 public import SpherePacking.Tactic.NormNumI
 public import SpherePacking.Tactic.TendstoCont
