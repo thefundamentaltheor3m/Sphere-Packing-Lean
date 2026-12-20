@@ -62,7 +62,7 @@ theorem norm_div_Δ_le {k : ℤ} (hk : 0 ≤ k) (f : ModularForm Γ(2) k) {n₀ 
   lift k to ℕ using hk
   have hpoly := ModularFormClass.qExpansion_isBigO (Int.natCast_nonneg k) f
   simp only [strictWidthInfty_Gamma, Nat.cast_ofNat, zpow_natCast] at hpoly
-  exact DivDiscBoundOfPolyFourierCoeff z hz _ n₀ (hasSum_fouterm f hf₀ z).summable k hpoly f
+  exact DivDiscBoundOfPolyFourierCoeff z hz _ n₀ k hpoly f
     fun x ↦ (hasSum_fouterm f hf₀ x).tsum_eq.symm
 
 /-! ### The `q`-expansions of the numerators -/
