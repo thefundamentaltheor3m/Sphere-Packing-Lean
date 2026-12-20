@@ -28,8 +28,6 @@ section Eq₀
 Express the Jⱼ in a similar manner to the Iⱼ, with ψS being the analogue of φ₀.
 -/
 
-private lemma aux_I :  I ≠ 0 := by norm_num
-
 lemma J₁'_eq₀ (r : ℝ) : J₁' r = ∫ t in (0 : ℝ)..1,
     I * ψS' (-1 / ((z₁' t) + (1 : ℂ))) * ((z₁' t) + (1 : ℂ)) ^ 2 * cexp (π * I * r * (z₁' t)) := by
   rw [J₁', Ψ₁_def r, Ψ₁'_def r]

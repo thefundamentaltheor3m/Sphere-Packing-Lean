@@ -12,7 +12,6 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import SpherePacking.ForMathlib.ENNReal
 import SpherePacking.ForMathlib.ENat
 import SpherePacking.ForMathlib.Encard
-import SpherePacking.ForMathlib.VolumeOfBalls
 import SpherePacking.ForMathlib.ZLattice
 
 /-!
@@ -95,8 +94,8 @@ theorem aux3 {ι τ : Type*} {s : Set ι} {f : ι → Set (EuclideanSpace ℝ τ
         refine lt_of_le_of_lt ((ENNReal.le_div_iff_mul_le ?_ ?_).mpr h₁) <|
           ENNReal.div_lt_top ?_ hc.ne.symm
         · left; positivity
-        · right; exact (volume_ball_lt_top _).ne
-        · exact (volume_ball_lt_top _).ne
+        · right; exact measure_ball_lt_top.ne
+        · exact measure_ball_lt_top.ne
       · exact CompleteLattice.summable
       · exact CompleteLattice.summable
       · intro x
@@ -114,7 +113,7 @@ lemma aux4 (hD_isBounded : IsBounded D) (hd : 0 < d) : Finite ↑(S.centers ∩ 
   · intro x hx y hy hxy
     apply ball_disjoint_ball
     simpa [add_halves] using S.centers_dist' _ _ hx.left hy.left hxy
-  · apply volume_ball_pos
+  · apply measure_ball_pos
     linarith [S.separation_pos]
   · intros
     exact measurableSet_ball
@@ -866,8 +865,8 @@ theorem volume_ball_ratio_tendsto_nhds_one {C : ℝ} (hd : 0 < d) (hC : 0 ≤ C)
     use 1
     intro b hb
     rw [ENNReal.div_self, Pi.one_apply]
-    · exact (volume_ball_pos _ (by linarith)).ne.symm
-    · exact (volume_ball_lt_top _).ne
+    · exact (measure_ball_pos volume _ (by linarith)).ne'
+    · exact measure_ball_lt_top.ne
   · have (R : ℝ) (hR : 0 ≤ R) : volume (ball (0 : EuclideanSpace ℝ (Fin d)) R)
         / volume (ball (0 : EuclideanSpace ℝ (Fin d)) (R + C))
           = ENNReal.ofReal (R ^ d / (R + C) ^ d) := by
@@ -901,32 +900,16 @@ theorem volume_ball_ratio_tendsto_nhds_one'
     intro R hR
     have hR' : 0 < R := by linarith
     rw [ENNReal.div_div_div_cancel_left]
-    · exact (volume_ball_pos _ hR').ne.symm
-    · exact (volume_ball_lt_top _).ne
-    · exact (volume_ball_lt_top _).ne
+    · exact (measure_ball_pos volume _ hR').ne'
+    · exact measure_ball_lt_top.ne
   · convert ENNReal.Tendsto.div (volume_ball_ratio_tendsto_nhds_one hd hC') ?_
       (volume_ball_ratio_tendsto_nhds_one hd hC) ?_ <;> simp
-
-theorem Filter.map_add_atTop_eq' {β : Type*} {f : ℝ → β} (C : ℝ) (α : Filter β) :
-    Tendsto f atTop α ↔ Tendsto (fun x ↦ f (x + C)) atTop α := by
-  constructor <;> intro hf
-  · apply tendsto_map'_iff.mp
-    convert hf
-    rw [map_atTop_eq_of_gc (fun x ↦ x - C) 0 ?_ ?_ ?_]
-    · exact Monotone.add_const (fun _ _ a ↦ a) _
-    · simp [le_sub_iff_add_le]
-    · simp [sub_add_cancel]
-  · convert tendsto_map'_iff.mpr hf using 1
-    rw [map_atTop_eq_of_gc (fun x ↦ x - C) 0 ?_ ?_ ?_]
-    · exact Monotone.add_const (fun _ _ a ↦ a) _
-    · simp [le_sub_iff_add_le]
-    · simp [sub_add_cancel]
 
 theorem volume_ball_ratio_tendsto_nhds_one'' {d : ℕ} {C C' : ℝ} (hd : 0 < d) :
     Tendsto (fun R ↦ volume (ball (0 : EuclideanSpace ℝ (Fin d)) (R + C))
       / volume (ball (0 : EuclideanSpace ℝ (Fin d)) (R + C'))) atTop (𝓝 1) := by
-  apply (Filter.map_add_atTop_eq' (max (-C) (-C')) _).mpr
-  simp_rw [add_assoc]
+  rw [← Filter.map_add_atTop_eq (max (-C) (-C')), tendsto_map'_iff]
+  simp_rw [Function.comp_def, add_assoc]
   convert volume_ball_ratio_tendsto_nhds_one' hd ?_ ?_
   · trans (-C) + C
     · linarith
