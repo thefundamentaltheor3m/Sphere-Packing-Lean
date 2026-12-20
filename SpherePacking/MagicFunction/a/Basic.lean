@@ -45,6 +45,30 @@ lemma Φ₅'_def : Φ₅' s = fun z ↦ φ₀'' (-1 / z) * z ^ 2 * cexp (π * I 
 lemma Φ₆'_def : Φ₆' s = fun z ↦ φ₀'' (z) * cexp (π * I * s * (z : ℂ)) :=
   rfl
 
+@[simp]
+lemma Φ₁'_apply (z : ℂ) : Φ₁' s z = φ₀'' (-1 / (z + 1)) * (z + 1) ^ 2 * cexp (π * I * s * z) :=
+  rfl
+
+@[simp]
+lemma Φ₂'_apply (z : ℂ) : Φ₂' s z = φ₀'' (-1 / (z + 1)) * (z + 1) ^ 2 * cexp (π * I * s * z) :=
+  rfl
+
+@[simp]
+lemma Φ₃'_apply (z : ℂ) : Φ₃' s z = φ₀'' (-1 / (z - 1)) * (z - 1) ^ 2 * cexp (π * I * s * z) :=
+  rfl
+
+@[simp]
+lemma Φ₄'_apply (z : ℂ) : Φ₄' s z = φ₀'' (-1 / (z - 1)) * (z - 1) ^ 2 * cexp (π * I * s * z) :=
+  rfl
+
+@[simp]
+lemma Φ₅'_apply (z : ℂ) : Φ₅' s z = φ₀'' (-1 / z) * z ^ 2 * cexp (π * I * s * z) :=
+  rfl
+
+@[simp]
+lemma Φ₆'_apply (z : ℂ) : Φ₆' s z = φ₀'' z * cexp (π * I * s * z) :=
+  rfl
+
 end MagicFunction.a.ComplexIntegrands
 
 namespace MagicFunction.a.RealIntegrands
@@ -71,6 +95,30 @@ lemma Φ₅_def : Φ₅ s = fun t ↦ I * Φ₅' s (z₅' t) :=
   rfl
 
 lemma Φ₆_def : Φ₆ s = fun t ↦ I * Φ₆' s (z₆' t) :=
+  rfl
+
+@[simp]
+lemma Φ₁_apply (t : ℝ) : Φ₁ s t = I * Φ₁' s (z₁' t) :=
+  rfl
+
+@[simp]
+lemma Φ₂_apply (t : ℝ) : Φ₂ s t = Φ₂' s (z₂' t) :=
+  rfl
+
+@[simp]
+lemma Φ₃_apply (t : ℝ) : Φ₃ s t = I * Φ₃' s (z₃' t) :=
+  rfl
+
+@[simp]
+lemma Φ₄_apply (t : ℝ) : Φ₄ s t = -1 * Φ₄' s (z₄' t) :=
+  rfl
+
+@[simp]
+lemma Φ₅_apply (t : ℝ) : Φ₅ s t = I * Φ₅' s (z₅' t) :=
+  rfl
+
+@[simp]
+lemma Φ₆_apply (t : ℝ) : Φ₆ s t = I * Φ₆' s (z₆' t) :=
   rfl
 
 end MagicFunction.a.RealIntegrands

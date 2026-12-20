@@ -29,6 +29,7 @@ public import SpherePacking.MagicFunction.a.AnalyticContinuation
 public import SpherePacking.MagicFunction.a.Basic
 public import SpherePacking.MagicFunction.a.Defs
 public import SpherePacking.MagicFunction.a.Eigenfunction
+public import SpherePacking.MagicFunction.a.Holomorphy
 public import SpherePacking.MagicFunction.a.Integrability.ComplexIntegrands
 public import SpherePacking.MagicFunction.a.Integrability.CuspPath
 public import SpherePacking.MagicFunction.a.Integrability.Integrability

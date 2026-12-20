@@ -8,12 +8,14 @@ module
 public import SpherePacking.MagicFunction.AnalyticContinuation
 public import SpherePacking.MagicFunction.a.Schwartz
 
+import SpherePacking.MagicFunction.a.Holomorphy
+
 /-!
 # Analytic continuation of `a`
 
 The asymptotic expansion of `φ₀(i/t) t²` as `t → ∞`, and the identity `ψ(it) = t² φ₀(i/t)` for
 `ψ(z) = -z² φ₀(-1/z)`, the function to which the analytic continuation of Laplace transforms is
-applied.
+applied. We also show that `a'Complex` is holomorphic on `Re s > -2`.
 -/
 
 @[expose] public section
@@ -60,9 +62,16 @@ theorem φ₀''_sub_expPoly_isBigO_atTop :
   refine (φ₀''_I_div_mul_sq_sub_isBigO_atTop.trans h).congr_left fun t ↦ ?_
   rw [neg_sq_mul_φ₀''_neg_inv_I_mul, expPoly_φ₀'']
 
+open a.ComplexIntegrals in
 /-- `a'Complex` is holomorphic on `Re s > -2`. -/
 theorem analyticOnNhd_a'Complex :
-    AnalyticOnNhd ℂ a.ComplexIntegrals.a'Complex {s | -2 < s.re} := by
-  sorry
+    AnalyticOnNhd ℂ a'Complex {s | -2 < s.re} := by
+  apply DifferentiableOn.analyticOnNhd _ (isOpen_lt continuous_const continuous_re)
+  apply DifferentiableOn.add _ differentiableOn_I₆'Complex
+  apply DifferentiableOn.add _ differentiable_I₅'Complex.differentiableOn
+  apply DifferentiableOn.add _ differentiable_I₄'Complex.differentiableOn
+  apply DifferentiableOn.add _ differentiable_I₃'Complex.differentiableOn
+  exact DifferentiableOn.add differentiable_I₁'Complex.differentiableOn
+    differentiable_I₂'Complex.differentiableOn
 
 end MagicFunction

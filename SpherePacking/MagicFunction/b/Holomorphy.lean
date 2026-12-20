@@ -44,13 +44,6 @@ private theorem norm_ψS'_neg_inv_I_mul_mul_sq_le {t : ℝ} (ht : t ∈ Ioc 0 1)
   rw [hinv, norm_mul]
   exact (mul_le_of_le_one_right (norm_nonneg _) hsq).trans hψ
 
-private theorem intervalIntegrable_of_continuousOn_Ioc {f : ℝ → ℂ} {C : ℝ}
-    (hf : ContinuousOn f (Ioc 0 1)) (hC : ∀ t ∈ Ioc (0 : ℝ) 1, ‖f t‖ ≤ C) :
-    IntervalIntegrable f volume 0 1 := by
-  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one]
-  exact .of_bound measure_Ioc_lt_top (hf.aestronglyMeasurable measurableSet_Ioc) C
-    (ae_restrict_of_forall_mem measurableSet_Ioc hC)
-
 theorem differentiable_J₁'Complex : Differentiable ℂ J₁'Complex := by
   have h : J₁'Complex = fun s ↦ ∫ t in (0 : ℝ)..1, I * ψT' (z₁' t) * cexp (π * I * s * z₁' t) := by
     ext s

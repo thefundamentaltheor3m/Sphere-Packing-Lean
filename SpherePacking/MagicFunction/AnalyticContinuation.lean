@@ -119,6 +119,13 @@ section Contour
 
 open scoped Interval
 
+theorem intervalIntegrable_of_continuousOn_Ioc {f : ℝ → ℂ} {C : ℝ}
+    (hf : ContinuousOn f (Set.Ioc 0 1)) (hC : ∀ t ∈ Set.Ioc (0 : ℝ) 1, ‖f t‖ ≤ C) :
+    IntervalIntegrable f volume 0 1 := by
+  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one]
+  exact .of_bound measure_Ioc_lt_top (hf.aestronglyMeasurable measurableSet_Ioc) C
+    (ae_restrict_of_forall_mem measurableSet_Ioc hC)
+
 /-- Differentiation under the integral sign over a compact contour: if `f` is integrable on
 `[0, 1]` and `z` is continuous there, then `s ↦ ∫₀¹ f(t) e^{πisz(t)} dt` is entire. -/
 theorem differentiable_intervalIntegral_mul_cexp {f z : ℝ → ℂ}
