@@ -34,7 +34,6 @@ noncomputable def fouterm (coeff : ℕ → ℂ) (x : ℂ) (i : ℕ) : ℂ :=
 
 variable (z : ℍ) (hz : 1 / 2 < z.im)
 variable (c : ℕ → ℂ) (n₀ : ℕ) (hcn₀ : c n₀ ≠ 0)
-variable (hcsum : Summable fun i : ℕ ↦ fouterm c z (i + n₀))
 variable (k : ℕ) (hpoly : c =O[atTop] fun n ↦ (n ^ k : ℝ))
 variable (f : ℍ → ℂ) (hf : ∀ x : ℍ, f x = ∑' n : ℕ, fouterm c x (n + n₀))
 
@@ -93,12 +92,13 @@ private lemma summable_norm_mul_exp : Summable fun n : ℕ ↦ ‖c (n + n₀)�
     ← Real.exp_natCast_mul]
   ring_nf
 
-include hz hcsum hpoly in
+include hz hpoly in
 private lemma norm_tsum_fouterm_le : ‖∑' n : ℕ, fouterm c z (n + n₀)‖ ≤
     rexp (-π * n₀ * z.im) * ∑' n : ℕ, ‖c (n + n₀)‖ * rexp (-π * n / 2) := by
+  have hcsum := (summable_fouterm_of_isBigO z c n₀ k hpoly).norm
   rw [← tsum_mul_left]
-  refine (norm_tsum_le_tsum_norm hcsum.norm).trans <| Summable.tsum_le_tsum (fun n ↦ ?_)
-    hcsum.norm ((summable_norm_mul_exp c n₀ k hpoly).mul_left _)
+  refine (norm_tsum_le_tsum_norm hcsum).trans <| Summable.tsum_le_tsum (fun n ↦ ?_)
+    hcsum ((summable_norm_mul_exp c n₀ k hpoly).mul_left _)
   have h : (π * I * (n + n₀ : ℂ) * z).re = -π * n₀ * z.im + -π * n * z.im := by
     simp
     ring
@@ -126,7 +126,7 @@ private lemma le_norm_Δ :
 
 end aux
 
-include hz hcsum hpoly hf in
+include hz hpoly hf in
 /-- **Lemma 7.4** of the blueprint: if the Fourier coefficients of `f` grow polynomially, then
 `‖f z / Δ z‖` is bounded by a constant multiple of `exp (-π * (n₀ - 2) * z.im)`. -/
 theorem DivDiscBoundOfPolyFourierCoeff :
@@ -140,7 +140,7 @@ theorem DivDiscBoundOfPolyFourierCoeff :
         (rexp (-2 * π * z.im) * ∏' n : ℕ+, (1 - rexp (-π * n)) ^ 24) := by
       rw [norm_div, hf]
       gcongr
-      · exact norm_tsum_fouterm_le z hz c n₀ hcsum k hpoly
+      · exact norm_tsum_fouterm_le z hz c n₀ k hpoly
       · exact le_norm_Δ z hz
     _ = DivDiscBound c n₀ * rexp (-π * (n₀ - 2) * z.im) := by
       rw [DivDiscBound, hE]
@@ -211,10 +211,8 @@ theorem norm_φ₀_le : ∃ C₀ > 0, ∀ z : ℍ, 1 / 2 < z.im →
   refine ⟨(∑' n : ℕ, ‖coeffE₂E₄E₆ (n + 2)‖ * rexp (-π * n / 2)) * DivDiscBound coeffE₂E₄E₆ 2,
     mul_pos ((summable_norm_mul_exp _ 2 5 hpoly).tsum_pos (fun _ ↦ by positivity) 0
       (by simpa using hc2)) (DivDiscBound_pos _ 2 hc2 5 hpoly), fun z hz ↦ ?_⟩
-  have hsum := summable_fouterm_of_isBigO z coeffE₂E₄E₆ 2 5 hpoly
-  have h₁ := norm_tsum_fouterm_le z hz _ 2 hsum 5 hpoly
-  have h₂ := DivDiscBoundOfPolyFourierCoeff z hz _ 2 hsum 5 hpoly _
-    E₂_mul_E₄_sub_E₆_eq_tsum_fouterm
+  have h₁ := norm_tsum_fouterm_le z hz _ 2 5 hpoly
+  have h₂ := DivDiscBoundOfPolyFourierCoeff z hz _ 2 5 hpoly _ E₂_mul_E₄_sub_E₆_eq_tsum_fouterm
   rw [← E₂_mul_E₄_sub_E₆_eq_tsum_fouterm] at h₁
   calc ‖φ₀ z‖ = ‖E₂ z * E₄ z - E₆ z‖ * ‖(E₂ z * E₄ z - E₆ z) / Δ z‖ := by
         rw [φ₀, ← norm_mul, sq, mul_div_assoc]
