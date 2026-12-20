@@ -66,8 +66,11 @@ public import SpherePacking.ModularForms.PhiTransform
 public import SpherePacking.ModularForms.ResToImagAxis
 public import SpherePacking.ModularForms.SlashActionAuxil
 public import SpherePacking.ModularForms.tsumderivWithin
+public import SpherePacking.Tactic.ChangeVar.Circle
+public import SpherePacking.Tactic.ChangeVar.Core
 public import SpherePacking.Tactic.NormNumI
 public import SpherePacking.Tactic.TendstoCont
 public import SpherePacking.Tactic.TendstoContAttr
+public import SpherePacking.Tactic.Test.ChangeVar
 public import SpherePacking.Tactic.Test.NormNumI
 public import SpherePacking.Tactic.Test.TendstoCont
