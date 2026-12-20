@@ -135,55 +135,6 @@ end PSF_L
 
 open scoped FourierTransform
 
-section Positivity_on_Nhd
-
--- TODO: PR this to Mathlib (very useful!)
--- Or was I just not able to find it...
-
-variable {E : Type*} [TopologicalSpace E]
-
-theorem Continuous.pos_iff_exists_nhd_pos {f : E → ℝ} (hf₁ : Continuous f) (x : E) :
-  0 < f x ↔ ∃ U ∈ (nhds x), ∀ y ∈ U, 0 < f y := by
-  constructor
-  · intro hx
-    suffices ∀ᶠ y in nhds x, 0 < f y by
-      rw [Filter.eventually_iff] at this
-      refine ⟨_, this, by simp⟩
-    exact hf₁.tendsto x (eventually_gt_nhds hx)
-  · intro hexistsnhd
-    obtain ⟨U, hU₁, hU₂⟩ := hexistsnhd
-    specialize hU₂ x (mem_of_mem_nhds hU₁)
-    exact hU₂
-
-open MeasureTheory
-
-variable [MeasureSpace E] [BorelSpace E]
-
-theorem Continuous.pos_iff_exists_measurable_nhd_pos {f : E → ℝ} (hf₁ : Continuous f) (x : E) :
-  0 < f x ↔ ∃ U ∈ (nhds x), MeasurableSet U ∧ ∀ y ∈ U, 0 < f y := by
-  constructor
-  · intro hposatx
-    have h₁ : ContinuousAt f x := continuousAt hf₁
-    rw [continuousAt_def] at h₁
-    have h₁' : Set.Ioo (f x / 2) (3 * f x / 2) ∈ nhds (f x) := by
-      apply Ioo_mem_nhds (div_two_lt_of_pos hposatx) ?_
-      linarith
-    specialize h₁ (Set.Ioo (f x / 2) (3 * f x / 2)) h₁'
-    use (f ⁻¹' Set.Ioo (f x / 2) (3 * f x / 2))
-    constructor
-    · exact h₁
-    · constructor
-      · exact hf₁.measurable measurableSet_Ioo
-      · intro y hy
-        have h₂ : f y ∈ Set.Ioo (f x / 2) (3 * f x / 2) := hy
-        rw [Set.mem_Ioo] at h₂
-        linarith
-  · intro hnhx
-    obtain ⟨U, hU₁, _, hU₃⟩ := hnhx
-    exact (hf₁.pos_iff_exists_nhd_pos x).mpr ⟨U, hU₁, hU₃⟩
-
-end Positivity_on_Nhd
-
 section Integration
 
 open MeasureTheory Filter
@@ -197,42 +148,7 @@ instance : (volume : Measure E).IsOpenPosMeasure := isOpenPosMeasure_of_addLeftI
 
 theorem Continuous.integral_zero_iff_zero_of_nonneg {f : E → ℝ} (hf₁ : Continuous f)
   (hf₂ : Integrable f) (hnn : ∀ x, 0 ≤ f x) : ∫ (v : E), f v = 0 ↔ f = 0 := by
-  /- Informal proof:
-  ← is obvious. Now, assume the integral is zero. Suppose, for contradiction, that f ≠ 0.
-  Then, there is a point x at which 0 < f x. So, there is a neighbourhood of x at which
-  0 < f. The integral over this neighbourhood has to be positive, but less than that over
-  the entire space. This is a contradiction.
-  -/
-  constructor
-  · intro hintf
-    by_contra hne
-    -- Get an x at which f x ≠ 0
-    obtain ⟨x, hneatx⟩ := Function.ne_iff.mp fun a ↦ hne (id (Eq.symm a))
-    have hposatx : 0 < f x := lt_of_le_of_ne (hnn x) hneatx
-    -- Get a neighbourhood of x at which f is positive
-    obtain ⟨U, hU₁, hU₃⟩ := (hf₁.pos_iff_exists_nhd_pos x).mp hposatx
-    -- Compare the integral over this neighbourhood to the integral over the entire space
-    have hintgleintf : ∫ (v : E) in U, f v ≤ ∫ (v : E), f v := by
-      refine integral_mono_measure Measure.restrict_le_self ?_ hf₂
-      simp only [EventuallyLE, Pi.zero_apply, hnn, eventually_true]
-    have hintgpos : 0 < ∫ (v : E) in U, f v := by
-      refine (integral_pos_iff_support_of_nonneg hnn (Integrable.restrict hf₂)).mpr ?_
-      suffices hUpos : 0 < (volume.restrict U) U by
-        dsimp [Function.support]
-        suffices hInclusion : U ⊆ {x | f x ≠ 0} by
-          have : (volume.restrict U) U ≤ (volume.restrict U) {x | f x ≠ 0} := by
-            rw [Measure.restrict_apply_self, Measure.restrict_apply_superset hInclusion]
-          exact lt_of_lt_of_le hUpos this
-        intro y hy
-        rw [Set.mem_ofPred_eq]
-        specialize hU₃ y hy
-        exact Ne.symm (ne_of_lt hU₃)
-      rw [Measure.restrict_apply_self]
-      exact MeasureTheory.Measure.measure_pos_of_mem_nhds volume hU₁
-    linarith
-  · intro hf
-    simp only [hf, Pi.zero_apply]
-    exact integral_zero E ℝ
+  rw [integral_eq_zero_iff_of_nonneg hnn hf₂, hf₁.ae_eq_iff_eq _ continuous_zero]
 
 example {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf₁ : Continuous f) (hf₂ : Integrable f)
   (hnn : ∀ x, 0 ≤ f x) : ∫ (v : EuclideanSpace ℝ (Fin d)), f v = 0 ↔ f = 0 :=
@@ -240,21 +156,10 @@ example {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf₁ : Continuous f) (hf₂ :
 
 namespace SchwartzMap
 
-theorem toFun_eq_zero_iff_zero {E F : Type*}
-  [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [NormedAddCommGroup F] [NormedSpace ℝ F]
-  (f : 𝓢(E, F)) : (f : E → F) = 0 ↔ f = 0 := by
-  constructor
-  · exact fun a ↦ SchwartzMap.ext (congrFun a)
-  · intro hf
-    rw [hf]
-    exact FunLike.coe_zero
-
 omit [Fact (0 < d)] in
 theorem integral_zero_iff_zero_of_nonneg {f : 𝓢(EuclideanSpace ℝ (Fin d), ℝ)}
   (hnn : ∀ x, 0 ≤ f x) : ∫ (v : EuclideanSpace ℝ (Fin d)), f v = 0 ↔ f = 0 := by
-  rw [← f.toFun_eq_zero_iff_zero]
-  exact f.continuous.integral_zero_iff_zero_of_nonneg f.integrable hnn
+  exact (f.continuous.integral_zero_iff_zero_of_nonneg f.integrable hnn).trans FunLike.coe_zero_iff
 
 end SchwartzMap
 
