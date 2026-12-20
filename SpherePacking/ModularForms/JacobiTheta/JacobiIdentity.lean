@@ -33,8 +33,7 @@ open UpperHalfPlane hiding I
 open Complex Real Asymptotics Filter Topology Manifold SlashInvariantForm Matrix ModularGroup
   ModularForm SlashAction MatrixGroups
 
-local notation "GL(" n ", " R ")" "⁺" => Matrix.GLPos (Fin n) R
-local notation "Γ " n:100 => CongruenceSubgroup.Gamma n
+open scoped CongruenceSubgroup
 
 section JacobiIdentity
 
@@ -78,7 +77,7 @@ lemma jacobi_f_T_action : (jacobi_f ∣[(4 : ℤ)] T) = jacobi_f := by
     mul_slash_SL2 2 2 T _ _, jacobi_g_T_action, neg_mul_neg]
 
 /-- `jacobi_f` as a slash-invariant form of weight 4 and level `Γ(1)`. -/
-noncomputable def jacobi_f_SIF : SlashInvariantForm (CongruenceSubgroup.Gamma 1) 4 where
+noncomputable def jacobi_f_SIF : SlashInvariantForm Γ(1) 4 where
   toFun := jacobi_f
   slash_action_eq' := slashaction_generators_GL2R jacobi_f 4 jacobi_f_S_action jacobi_f_T_action
 
@@ -116,7 +115,7 @@ theorem jacobi_f_tendsto_atImInfty : Tendsto jacobi_f atImInfty (𝓝 0) := by
   change Tendsto (fun z ↦ jacobi_g z ^ 2) atImInfty (𝓝 0)
   tendsto_cont [jacobi_g_tendsto_atImInfty]
 
-private noncomputable def jacobi_f_CF : CuspForm (Γ 1) 4 :=
+private noncomputable def jacobi_f_CF : CuspForm Γ(1) 4 :=
   cuspFormOfSIFTendstoZero jacobi_f_SIF jacobi_f_SIF_MDifferentiable
     jacobi_f_tendsto_atImInfty
 
@@ -176,12 +175,12 @@ private lemma theta_prod_sq_tendsto_atImInfty : Tendsto theta_prod_sq atImInfty 
   tendsto_cont [H₂_tendsto_atImInfty, H₃_tendsto_atImInfty, H₄_tendsto_atImInfty]
 
 private noncomputable def theta_prod_sq_SIF :
-    SlashInvariantForm (CongruenceSubgroup.Gamma 1) 12 where
+    SlashInvariantForm Γ(1) 12 where
   toFun := theta_prod_sq
   slash_action_eq' := slashaction_generators_GL2R theta_prod_sq 12
     theta_prod_sq_S_action theta_prod_sq_T_action
 
-private noncomputable def theta_prod_sq_CF : CuspForm (CongruenceSubgroup.Gamma 1) 12 :=
+private noncomputable def theta_prod_sq_CF : CuspForm Γ(1) 12 :=
   cuspFormOfSIFTendstoZero theta_prod_sq_SIF theta_prod_sq_MDifferentiable
     theta_prod_sq_tendsto_atImInfty
 
@@ -190,7 +189,7 @@ private lemma theta_prod_sq_CF_apply (z : ℍ) :
 
 private lemma theta_prod_sq_proportional :
     ∃ c : ℂ, ∀ z : ℍ, c * Δ z = theta_prod_sq z := by
-  suffices h : ∀ f : CuspForm (CongruenceSubgroup.Gamma 1) 12, ∃ c : ℂ, ∀ z : ℍ, c * Δ z = f z by
+  suffices h : ∀ f : CuspForm Γ(1) 12, ∃ c : ℂ, ∀ z : ℍ, c * Δ z = f z by
     obtain ⟨c, hc⟩ := h theta_prod_sq_CF
     exact ⟨c, fun z ↦ (hc z).trans (theta_prod_sq_CF_apply z)⟩
   rw [CongruenceSubgroup.Gamma_one_coe_eq_SL]
@@ -219,14 +218,9 @@ lemma Δ_eq_H₂_H₃_H₄ (τ : ℍ) :
   obtain ⟨c, hc_pw⟩ := theta_prod_sq_proportional
   have hc_eq : c = 256 := by
     have hD_asymp : Tendsto (fun z : ℍ ↦ Δ z / cexp (2 * ↑π * I * ↑z))
-        atImInfty (nhds 1) := by
-      have h_eq : ∀ z : ℍ, Δ z / cexp (2 * ↑π * I * ↑z) =
-          ∏' (n : ℕ), (1 - cexp (2 * ↑π * I * (↑n + 1) * ↑z)) ^ 24 := by
-        intro z
-        rw [Δ_eq_cexp_prod]
-        rw [mul_div_cancel_left₀ _ (Complex.exp_ne_zero _)]
-      simp_rw [h_eq]
-      exact Δ_boundedfactor
+        atImInfty (nhds 1) :=
+      tendsto_atImInfty_tprod_one_sub_eta_q_pow.congr fun z ↦ by
+        simp [discriminant_eq_q_prod, Function.Periodic.qParam]
     have hP_asymp : Tendsto (fun z : ℍ ↦ theta_prod_sq z / cexp (2 * ↑π * I * ↑z))
         atImInfty (nhds 256) := by
       have h_rewrite : ∀ z : ℍ, theta_prod_sq z / cexp (2 * ↑π * I * ↑z) =

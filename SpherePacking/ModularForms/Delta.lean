@@ -8,7 +8,7 @@ module
 public import Mathlib.NumberTheory.ModularForms.Discriminant
 public import SpherePacking.ModularForms.ResToImagAxis
 
-import SpherePacking.ModularForms.SlashActionAuxil
+import Mathlib.NumberTheory.ModularForms.Identities
 
 /-! # The modular discriminant `Δ`
 
@@ -70,15 +70,9 @@ lemma Δ_periodic (z : ℍ) : Δ ((1 : ℝ) +ᵥ z) = Δ z :=
 /-- `Δ` transforms under `S` as `Δ (-1 / z) = z ^ 12 * Δ z`. -/
 lemma Δ_S_transform (z : ℍ) : Δ (ModularGroup.S • z) = z ^ (12 : ℕ) * Δ z := by
   have h := congrFun ModularForm.discriminant_S_invariant z
-  rw [modular_slash_S_apply, ← modular_S_smul] at h
+  rw [SlashInvariantForm.slash_S_apply, ← modular_S_smul] at h
   field_simp [ne_zero z] at h
   exact h
-
-theorem Δ_boundedfactor :
-    Tendsto (fun x : ℍ ↦ ∏' n : ℕ, (1 - cexp (2 * ↑π * Complex.I * (↑n + 1) * ↑x)) ^ 24) atImInfty
-      (𝓝 1) := by
-  apply ModularForm.tendsto_atImInfty_tprod_one_sub_eta_q_pow.congr
-  exact fun x ↦ tprod_congr fun n ↦ by rw [ModularForm.eta_q_eq_cexp]
 
 open Real
 

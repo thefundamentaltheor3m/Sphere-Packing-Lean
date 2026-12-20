@@ -8,7 +8,6 @@ module
 public import Mathlib.Algebra.Module.ZLattice.Basic
 public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 
-import SpherePacking.ForMathlib.VolumeOfBalls
 
 /-!
 # Sphere Packings
@@ -398,8 +397,8 @@ theorem SpherePacking.inter_ball_encard_le (hd : 0 < d) (R : ℝ) :
     Measure.addHaar_ball_center, ENNReal.tsum_set_const] at h
   have : Nonempty (Fin d) := Fin.pos_iff_nonempty.mp hd
   rwa [← ENNReal.le_div_iff_mul_le] at h <;> left
-  · exact (volume_ball_pos _ (by linarith [S.separation_pos])).ne.symm
-  · exact (volume_ball_lt_top _).ne
+  · exact (measure_ball_pos volume _ (by linarith [S.separation_pos])).ne'
+  · exact measure_ball_lt_top.ne
 
 /-- This gives an upper bound on the number of points in the sphere packing X with norm less than R.
 -/
@@ -414,8 +413,8 @@ theorem SpherePacking.inter_ball_encard_ge (hd : 0 < d) (R : ℝ) :
     Measure.addHaar_ball_center, ENNReal.tsum_set_const] at h
   have : Nonempty (Fin d) := Fin.pos_iff_nonempty.mp hd
   rwa [← ENNReal.div_le_iff_le_mul] at h <;> left
-  · exact (volume_ball_pos _ (by linarith [S.separation_pos])).ne.symm
-  · exact (volume_ball_lt_top _).ne
+  · exact (measure_ball_pos volume _ (by linarith [S.separation_pos])).ne'
+  · exact measure_ball_lt_top.ne
 
 theorem aux6 (R : ℝ) : Finite ↑(S.centers ∩ ball 0 R) := by
   apply Set.encard_lt_top_iff.mp
@@ -423,11 +422,9 @@ theorem aux6 (R : ℝ) : Finite ↑(S.centers ∩ ball 0 R) := by
   · have : Nonempty (Fin d) := Fin.pos_iff_nonempty.mp hd
     apply ENat.toENNReal_lt.mp
     apply lt_of_le_of_lt (S.inter_ball_encard_le hd R)
-    apply ENNReal.div_lt_top ?_ (volume_ball_pos _ (by linarith [S.separation_pos])).ne.symm
+    apply ENNReal.div_lt_top ?_ (measure_ball_pos volume _ (by linarith [S.separation_pos])).ne'
     rw [← lt_top_iff_ne_top]
-    calc
-      _ ≤ volume (ball 0 (R + S.separation / 2)) := volume.mono Set.inter_subset_right
-      _ < ⊤ := EuclideanSpace.volume_ball_lt_top _
+    exact (measure_mono Set.inter_subset_right).trans_lt measure_ball_lt_top
   · rw [not_lt, nonpos_iff_eq_zero] at hd
     have : (ball (0 : EuclideanSpace ℝ (Fin 0)) R).encard ≤ 1 := by
       rw [← Set.Finite.cast_ncard_eq (Set.toFinite _), Nat.cast_le_one]
@@ -447,8 +444,8 @@ theorem SpherePacking.finiteDensity_ge (hd : 0 < d) (R : ℝ) :
   rw [← ENNReal.le_div_iff_mul_le] <;> try left
   · have := S.inter_ball_encard_le hd (R - S.separation / 2)
     rwa [sub_add_cancel] at this
-  · exact (volume_ball_pos _ (by linarith [S.separation_pos])).ne.symm
-  · exact (volume_ball_lt_top _).ne
+  · exact (measure_ball_pos volume _ (by linarith [S.separation_pos])).ne'
+  · exact measure_ball_lt_top.ne
 
 theorem SpherePacking.finiteDensity_le (hd : 0 < d) (R : ℝ) :
     S.finiteDensity R
@@ -461,7 +458,7 @@ theorem SpherePacking.finiteDensity_le (hd : 0 < d) (R : ℝ) :
   rw [← ENNReal.div_le_iff_le_mul] <;> try left
   · have := S.inter_ball_encard_ge hd (R + S.separation / 2)
     rwa [add_sub_cancel_right] at this
-  · exact (volume_ball_pos _ (by linarith [S.separation_pos])).ne.symm
-  · exact (volume_ball_lt_top _).ne
+  · exact (measure_ball_pos volume _ (by linarith [S.separation_pos])).ne'
+  · exact measure_ball_lt_top.ne
 
 end BasicResults
