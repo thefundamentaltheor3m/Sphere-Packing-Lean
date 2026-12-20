@@ -55,8 +55,6 @@ def g : ℝ → ℝ → ℂ := fun r s ↦ -I
   * cexp (-π * I * r)
   * cexp (-π * r / s)
 
-lemma aux_measurable : MeasurableSet ((Ioc 0 1) : Set ℝ) := measurableSet_Ioc
-
 lemma aux_hasDeriv (x : ℝ) (hx : x ∈ Ioc 0 1) : HasDerivWithinAt f (f' x) (Ioc 0 1) x := by
   have hf : f = fun t ↦ (t ^ (-1 : ℤ)) := by
     ext t
@@ -98,7 +96,7 @@ lemma Changing_Domain_of_Integration (r : ℝ) :
 
 lemma Changing_Variables (r : ℝ) : ∫ (s : ℝ) in f '' (Ioc (0 : ℝ) (1 : ℝ)), (g r s) =
     ∫ (t : ℝ) in Ioc 0 1, |f' t| • (g r (f t)) :=
-  integral_image_eq_integral_abs_deriv_smul aux_measurable aux_hasDeriv aux_injOn (g r)
+  integral_image_eq_integral_abs_deriv_smul measurableSet_Ioc aux_hasDeriv aux_injOn (g r)
 
 lemma Writing_as_intervalIntegral (r : ℝ) :
     ∫ (t : ℝ) in Ioc 0 1, |f' t| • (g r (f t)) = ∫ t in (0 : ℝ)..1, |f' t| • (g r (f t)) := by

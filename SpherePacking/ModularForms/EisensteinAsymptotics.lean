@@ -38,25 +38,6 @@ noncomputable section
 
 /-! ## Limits of Eisenstein series at infinity -/
 
-/-- If f = O(exp(-c * Im z)) as z → i∞ for c > 0, then f → 0 at i∞. -/
-lemma tendsto_zero_of_exp_decay {f : ℍ → ℂ} {c : ℝ} (hc : 0 < c)
-    (hO : f =O[atImInfty] fun τ => Real.exp (-c * τ.im)) :
-    Filter.Tendsto f atImInfty (nhds 0) := by
-  have h : Filter.Tendsto (fun y : ℝ => Real.exp (-c * y)) Filter.atTop (nhds 0) := by
-    simpa using tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 0 c hc
-  exact hO.trans_tendsto (h.comp tendsto_im_atImInfty)
-
-/-- A modular form tends to its value at infinity as z → i∞. -/
-lemma modular_form_tendsto_atImInfty {k : ℤ} (f : ModularForm (Gamma 1) k) :
-    Filter.Tendsto f.toFun atImInfty (nhds ((qExpansion 1 f).coeff 0)) := by
-  obtain ⟨c, hc, hO⟩ := ModularFormClass.exp_decay_sub_atImInfty' f
-  have hΓ : (1 : ℝ) ∈ (↑(CongruenceSubgroup.Gamma 1) : Subgroup (GL (Fin 2) ℝ)).strictPeriods :=
-    CongruenceSubgroup.Gamma_one_coe_eq_SL ▸ one_mem_strictPeriods_SL
-  rw [qExpansion_coeff_zero (by norm_num : (0 : ℝ) < 1)
-    (ModularFormClass.analyticAt_cuspFunction_zero f (by norm_num) hΓ)
-    (periodic_comp_ofComplex f hΓ)]
-  simpa using (tendsto_zero_of_exp_decay hc hO).add_const (valueAtInfty f.toFun)
-
 /-- E₂ - 1 = O(exp(-2π·Im z)) at infinity. -/
 lemma E₂_sub_one_isBigO_exp : (fun z : ℍ => E₂ z - 1) =O[atImInfty]
     fun z => Real.exp (-(2 * π) * z.im) := by
@@ -67,11 +48,11 @@ lemma E₂_sub_one_isBigO_exp : (fun z : ℍ => E₂ z - 1) =O[atImInfty]
 
 /-- E₄ → 1 at i∞. -/
 lemma E₄_tendsto_one_atImInfty : Filter.Tendsto E₄.toFun atImInfty (nhds 1) :=
-  E4_q_exp_zero ▸ modular_form_tendsto_atImInfty E₄
+  EisensteinSeries.tendsto_E_atImInfty
 
 /-- E₆ → 1 at i∞. -/
 lemma E₆_tendsto_one_atImInfty : Filter.Tendsto E₆.toFun atImInfty (nhds 1) :=
-  E6_q_exp_zero ▸ modular_form_tendsto_atImInfty E₆
+  EisensteinSeries.tendsto_E_atImInfty
 
 /-! ## Boundedness lemmas -/
 
@@ -114,17 +95,3 @@ lemma serreDerivative_tendsto_zero_of_tendsto_zero (k : ℤ) (f : ℍ → ℂ)
     (hf_lim : Filter.Tendsto f atImInfty (nhds 0)) :
     Filter.Tendsto (serreDerivative k f) atImInfty (nhds 0) := by
   simpa using serreDerivative_tendsto_of_tendsto k f 0 hf_holo hf_bdd hf_lim
-
-/-! ## Generic q-expansion summability -/
-
-/-- Summability of (m+1)^k * exp(-2πm) via comparison with shifted sum. -/
-lemma summable_pow_shift (k : ℕ) :
-    Summable fun m : ℕ => (m + 1 : ℝ) ^ k * rexp (-2 * π * m) := by
-  have h := Real.summable_pow_mul_exp_neg_nat_mul k (by positivity : 0 < 2 * π)
-  have h_eq : ∀ m : ℕ, (m + 1 : ℝ) ^ k * rexp (-2 * π * m) =
-      rexp (2 * π) * ((m + 1) ^ k * rexp (-2 * π * (m + 1))) := fun m => by
-    rw [show (-2 : ℝ) * π * m = 2 * π + -2 * π * (m + 1) by ring, Real.exp_add]
-    ring
-  simp_rw [h_eq]
-  exact ((h.comp_injective Nat.succ_injective).congr fun i => by
-    simp [Function.comp_apply, Nat.succ_eq_add_one]).mul_left _

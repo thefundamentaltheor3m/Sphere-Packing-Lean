@@ -177,23 +177,12 @@ theorem D_qexp_tsum (a : ℕ → ℂ) (z : ℍ)
   simp_rw [h_deriv_simp, ← tsum_mul_left]
   congr 1; funext n; field_simp [two_pi_I_ne_zero]
 
-/-- For `f 0 = 0`, the `ℕ+`- and `ℕ`-indexed sums of `f` agree. Unlike mathlib's
-`tsum_zero_pnat_eq_tsum_nat`, this needs no summability hypothesis (both sides are `0` in the
-non-summable case). -/
-private theorem tsum_pNat {α : Type _} [AddCommGroup α] [UniformSpace α] [IsUniformAddGroup α]
-    [T2Space α] [CompleteSpace α] (f : ℕ → α) (hf : f 0 = 0) : ∑' n : ℕ+, f n = ∑' n, f n := by
-  by_cases hf2 : Summable f
-  · rw [hf2.tsum_eq_zero_add, hf, zero_add]
-    exact tsum_pnat_eq_tsum_succ
-  rw [tsum_eq_zero_of_not_summable hf2,
-    tsum_eq_zero_of_not_summable (summable_pnat_iff_summable_nat.not.mpr hf2)]
-
 /--
 Simplified version of `D_qexp_tsum` for ℕ+-indexed series (starting from n=1).
 This is the form most commonly used for Eisenstein series q-expansions.
 
 **Thin layer implementation:** Extends `a : ℕ+ → ℂ` to `ℕ → ℂ` with `a' 0 = 0`,
-uses `tsum_pNat` and `summable_pnat_iff_summable_nat` to convert between sums,
+uses `tsum_pnat_eq_tsum_of_eq_zero` and `summable_pnat_iff_summable_nat` to convert between sums,
 then applies `D_qexp_tsum`.
 -/
 theorem D_qexp_tsum_pnat (a : ℕ+ → ℂ) (z : ℍ)
@@ -218,15 +207,17 @@ theorem D_qexp_tsum_pnat (a : ℕ+ → ℂ) (z : ℍ)
     by_cases hn : 0 < n
     · simp only [a', u', dite_eq_left hn]; exact hu_bound _ k
     · simp only [Nat.not_lt, Nat.le_zero] at hn; simp [a', u', hn]
-  -- Apply D_qexp_tsum and convert sums via tsum_pNat
+  -- Apply D_qexp_tsum and convert sums via tsum_pnat_eq_tsum_of_eq_zero
   have hD := D_qexp_tsum a' z (summable_pnat_iff_summable_nat.mp
     (hsum.congr fun n => by rw [ha'])) hsum_deriv'
   calc D (fun w => ∑' n : ℕ+, a n * cexp (2 * π * I * n * w)) z
       = D (fun w : ℍ => ∑' n : ℕ, a' n * cexp (2 * π * I * n * (w : ℂ))) z := by
-          congr 1; ext w; rw [← tsum_pNat _ (by simp [a'])]; exact tsum_congr fun n => by rw [ha']
+          congr 1; ext w
+          rw [← tsum_pnat_eq_tsum_of_eq_zero (by simp [a'])]
+          exact tsum_congr fun n => by rw [ha']
     _ = ∑' n : ℕ, (n : ℂ) * a' n * cexp (2 * π * I * n * (z : ℂ)) := hD
     _ = ∑' n : ℕ+, (n : ℂ) * a n * cexp (2 * π * I * n * z) := by
-          rw [← tsum_pNat _ (by simp [a'])]; exact tsum_congr fun n => by rw [ha']
+          rw [← tsum_pnat_eq_tsum_of_eq_zero (by simp [a'])]; exact tsum_congr fun n => by rw [ha']
 
 /-- Termwise differentiation of a `c₀ + c • ∑' n : ℕ+, a n * qⁿ` expansion: if a holomorphic `g`
 agrees pointwise with such a series (`c ≠ 0`), then `D g z = c * ∑' n, n * a n * qⁿ`. The

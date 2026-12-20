@@ -5,6 +5,8 @@ public import SpherePacking.ModularForms.ResToImagAxis
 public import SpherePacking.ModularForms.SlashActionAuxil
 
 import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
+import Mathlib.NumberTheory.ModularForms.Identities
 import SpherePacking.ForMathlib.AtImInfty
 import SpherePacking.ForMathlib.SlashActions
 
@@ -22,8 +24,7 @@ open UpperHalfPlane hiding I
 open Complex Real Asymptotics Filter Topology Manifold SlashInvariantForm Matrix ModularGroup
   ModularForm SlashAction MatrixGroups
 
-local notation "GL(" n ", " R ")" "⁺" => Matrix.GLPos (Fin n) R
-local notation "Γ " n:100 => CongruenceSubgroup.Gamma n
+open scoped CongruenceSubgroup
 
 section H_SlashInvariant
 
@@ -94,7 +95,7 @@ lemma H₂_S_action : (H₂ ∣[(2 : ℤ)] S) = -H₄ := by
   rw [show (-x⁻¹ / 2 / -x⁻¹ : ℂ) = 1/2 by field_simp,
       show (-1 / -x⁻¹ : ℂ) = x by field_simp,
       show ((-I * -x⁻¹) : ℂ) = I * x⁻¹ by ring] at hfe
-  simp only [modular_slash_S_apply, Pi.neg_apply, H₂, Θ₂_as_jacobiTheta₂, H₄, Θ₄_as_jacobiTheta₂]
+  simp only [slash_S_apply, Pi.neg_apply, H₂, Θ₂_as_jacobiTheta₂, H₄, Θ₄_as_jacobiTheta₂]
   rw [show ((-x : ℂ))⁻¹ = -x⁻¹ by simp, hfe, mul_pow, mul_pow, mul_pow, div_pow, one_pow,
       ← cpow_mul_nat, show ((1 : ℂ) / 2 * (4 : ℕ)) = 2 by norm_num, Complex.cpow_two, mul_pow,
       I_sq, ← Complex.exp_natCast_mul, ← Complex.exp_natCast_mul, Nat.cast_ofNat]
@@ -116,7 +117,7 @@ lemma H₃_S_action : (H₃ ∣[(2 : ℤ)] S) = -H₃ := by
   have := jacobiTheta₂_functional_equation 0
   simp only [neg_mul, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero,
     zero_div, Complex.exp_zero, mul_one] at this
-  simp only [modular_slash_S_apply, H₃, inv_neg, Θ₃_as_jacobiTheta₂, Int.reduceNeg,
+  simp only [slash_S_apply, H₃, inv_neg, Θ₃_as_jacobiTheta₂, Int.reduceNeg,
     _root_.zpow_neg, Pi.neg_apply]
   rw [this, mul_pow, neg_div, div_neg, neg_neg, one_div (x : ℂ)⁻¹, inv_inv,
     mul_right_comm, ← neg_one_mul (_ ^ 4)]
@@ -165,15 +166,15 @@ lemma H₄_β_action : (H₄ ∣[(2 : ℤ)] β.1) = H₄ := by
     H₄_S_action, H₂_T_inv_action, H₂_S_action, neg_slash]
 
 /-- H₂, H₃, H₄ are modular forms of weight 2 and level Γ(2) -/
-noncomputable def H₂_SIF : SlashInvariantForm (Γ 2) 2 where
+noncomputable def H₂_SIF : SlashInvariantForm Γ(2) 2 where
   toFun := H₂
   slash_action_eq' := slashaction_generators_Γ2 H₂ (2 : ℤ) H₂_α_action H₂_β_action H₂_negI_action
 
-noncomputable def H₃_SIF : SlashInvariantForm (Γ 2) 2 where
+noncomputable def H₃_SIF : SlashInvariantForm Γ(2) 2 where
   toFun := H₃
   slash_action_eq' := slashaction_generators_Γ2 H₃ (2 : ℤ) H₃_α_action H₃_β_action H₃_negI_action
 
-noncomputable def H₄_SIF : SlashInvariantForm (Γ 2) 2 where
+noncomputable def H₄_SIF : SlashInvariantForm Γ(2) 2 where
   toFun := H₄
   slash_action_eq' := slashaction_generators_Γ2 H₄ (2 : ℤ) H₄_α_action H₄_β_action H₄_negI_action
 
@@ -329,8 +330,8 @@ theorem isBoundedAtImInfty_H_slash : IsBoundedAtImInfty (H₂ ∣[(2 : ℤ)] γ)
       apply subset_trans _ hs
       simp only [Set.singleton_subset_iff, Set.mem_insert_iff, Set.mem_singleton_iff, true_or,
         Set.insert_subset_insert]
-    simp only [top_le_iff.mp <| SL2Z_generate.symm ▸ (Subgroup.closure_le s).mpr hs2,
-      Subgroup.mem_top]
+    simp only [Subgroup.mem_top, top_le_iff.mp <|
+      SpecialLinearGroup.SL2Z_generators ▸ (Subgroup.closure_le s).mpr hs2]
 
 theorem isBoundedAtImInfty_H₂_slash :
     ∀ A ∈ 𝒮ℒ, IsBoundedAtImInfty (H₂ ∣[(2 : ℤ)] (A : GL (Fin 2) ℝ)) := by
