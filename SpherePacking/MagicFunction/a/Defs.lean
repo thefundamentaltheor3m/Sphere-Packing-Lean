@@ -12,8 +12,14 @@ public import SpherePacking.MagicFunction.a.Phi
 # The Function `a`: definitions
 
 This file defines Viazovska's function `a` via its integral representations: the complex
-integrands `Φⱼ'`, their restrictions `Φⱼ` to the contours, the integrals `Iⱼ'` as functions of a
-real variable, and the radial functions `Iⱼ` and `a` on `ℝ⁸`.
+integrands `Φⱼ'`, their restrictions `Φⱼ` to the contours, the integrals `Iⱼ'Complex` and
+`a'Complex` as functions of a complex variable, their restrictions `Iⱼ'` and `a'` to the real line,
+and the radial functions `Iⱼ` and `a` on `ℝ⁸`.
+
+The parameter `s` of the integrands is complex: the integrals make sense for complex `s`, and
+`a'Complex` is the function to which analytic continuation arguments apply. The real-variable
+versions are what the Schwartz theory and the radial functions use; they agree with the complex
+ones by `rfl`.
 
 The bundled Schwartz versions of these functions are defined in
 `SpherePacking.MagicFunction.a.Schwartz`, since they depend on proofs of smoothness and decay.
@@ -28,7 +34,7 @@ open scoped UpperHalfPlane
 
 noncomputable section Integrands
 
-variable (s : ℝ)
+variable (s : ℂ)
 
 namespace MagicFunction.a.ComplexIntegrands
 
@@ -66,23 +72,49 @@ end MagicFunction.a.RealIntegrands
 
 end Integrands
 
+namespace MagicFunction.a.ComplexIntegrals
+
+noncomputable section Complex_Input
+
+open MagicFunction.a.RealIntegrands
+
+def I₁'Complex : ℂ → ℂ := fun s ↦ ∫ t in (0 : ℝ)..1, Φ₁ s t
+
+def I₂'Complex : ℂ → ℂ := fun s ↦ ∫ t in (0 : ℝ)..1, Φ₂ s t
+
+def I₃'Complex : ℂ → ℂ := fun s ↦ ∫ t in (0 : ℝ)..1, Φ₃ s t
+
+def I₄'Complex : ℂ → ℂ := fun s ↦ ∫ t in (0 : ℝ)..1, Φ₄ s t
+
+def I₅'Complex : ℂ → ℂ := fun s ↦ -2 * ∫ t in (0 : ℝ)..1, Φ₅ s t
+
+def I₆'Complex : ℂ → ℂ := fun s ↦ 2 * ∫ t in Ici (1 : ℝ), Φ₆ s t
+
+/-- The extension of `a'` to a complex variable, defined by the same contour integrals. -/
+def a'Complex : ℂ → ℂ := fun s ↦
+  I₁'Complex s + I₂'Complex s + I₃'Complex s + I₄'Complex s + I₅'Complex s + I₆'Complex s
+
+end Complex_Input
+
+end MagicFunction.a.ComplexIntegrals
+
 namespace MagicFunction.a.RealIntegrals
 
 noncomputable section Real_Input
 
-open MagicFunction.a.RealIntegrands
+open MagicFunction.a.ComplexIntegrals
 
-def I₁' : ℝ → ℂ := fun s ↦ ∫ t in (0 : ℝ)..1, Φ₁ s t
+def I₁' : ℝ → ℂ := fun s ↦ I₁'Complex s
 
-def I₂' : ℝ → ℂ := fun s ↦ ∫ t in (0 : ℝ)..1, Φ₂ s t
+def I₂' : ℝ → ℂ := fun s ↦ I₂'Complex s
 
-def I₃' : ℝ → ℂ := fun s ↦ ∫ t in (0 : ℝ)..1, Φ₃ s t
+def I₃' : ℝ → ℂ := fun s ↦ I₃'Complex s
 
-def I₄' : ℝ → ℂ := fun s ↦ ∫ t in (0 : ℝ)..1, Φ₄ s t
+def I₄' : ℝ → ℂ := fun s ↦ I₄'Complex s
 
-def I₅' : ℝ → ℂ := fun s ↦ -2 * ∫ t in (0 : ℝ)..1, Φ₅ s t
+def I₅' : ℝ → ℂ := fun s ↦ I₅'Complex s
 
-def I₆' : ℝ → ℂ := fun s ↦ 2 * ∫ t in Ici (1 : ℝ), Φ₆ s t
+def I₆' : ℝ → ℂ := fun s ↦ I₆'Complex s
 
 def a' : ℝ → ℂ := fun s ↦ I₁' s + I₂' s + I₃' s + I₄' s + I₅' s + I₆' s
 

@@ -63,9 +63,10 @@ theorem I₃'_smooth' : ContDiff ℝ ∞ RealIntegrals.I₃' := by
         show z₃' t = z₁' t + 2 by simp [h1, h3]; ring,
         show z₁' t + 1 = I * t by simp [h1],
         mul_add, Complex.exp_add, mul_comm, mul_left_comm, mul_assoc]
-    simpa [I₃', I₁'] using (intervalIntegral.integral_congr (a := 0) (b := 1) hEqOn).trans
-      (intervalIntegral.integral_const_mul (cexp (2 * π * I * x)) (f := Φ₁ x) (a := (0 : ℝ))
-        (b := 1))
+    simpa [I₃', I₁', ComplexIntegrals.I₃'Complex, ComplexIntegrals.I₁'Complex] using
+      (intervalIntegral.integral_congr (a := 0) (b := 1) hEqOn).trans
+        (intervalIntegral.integral_const_mul (cexp (2 * π * I * x)) (f := Φ₁ x) (a := (0 : ℝ))
+          (b := 1))
   simpa [hI] using (contDiff_const.mul ofRealCLM.contDiff).cexp.mul I₁'_smooth'
 
 theorem I₄'_smooth' : ContDiff ℝ ∞ RealIntegrals.I₄' := by

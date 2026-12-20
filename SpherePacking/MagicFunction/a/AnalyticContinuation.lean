@@ -60,4 +60,9 @@ theorem φ₀''_sub_expPoly_isBigO_atTop :
   refine (φ₀''_I_div_mul_sq_sub_isBigO_atTop.trans h).congr_left fun t ↦ ?_
   rw [neg_sq_mul_φ₀''_neg_inv_I_mul, expPoly_φ₀'']
 
+/-- `a'Complex` is holomorphic on `Re s > -2`. -/
+theorem analyticOnNhd_a'Complex :
+    AnalyticOnNhd ℂ a.ComplexIntegrals.a'Complex {s | -2 < s.re} := by
+  sorry
+
 end MagicFunction
