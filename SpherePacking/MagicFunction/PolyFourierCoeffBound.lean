@@ -28,11 +28,11 @@ open scoped UpperHalfPlane ArithmeticFunction.sigma
 namespace MagicFunction.PolyFourierCoeffBound
 
 /-- The `i`-th term `coeff i * exp (π * I * i * x)` of a Fourier expansion in `exp (π * I * x)`. -/
-noncomputable def fouterm (coeff : ℤ → ℂ) (x : ℂ) (i : ℤ) : ℂ :=
+noncomputable def fouterm (coeff : ℕ → ℂ) (x : ℂ) (i : ℕ) : ℂ :=
   coeff i * cexp (π * I * i * x)
 
 variable (z : ℍ) (hz : 1 / 2 < z.im)
-variable (c : ℤ → ℂ) (n₀ : ℤ) (hcn₀ : c n₀ ≠ 0)
+variable (c : ℕ → ℂ) (n₀ : ℕ) (hcn₀ : c n₀ ≠ 0)
 variable (hcsum : Summable fun i : ℕ ↦ fouterm c z (i + n₀))
 variable (k : ℕ) (hpoly : c =O[atTop] fun n ↦ (n ^ k : ℝ))
 variable (f : ℍ → ℂ) (hf : ∀ x : ℍ, f x = ∑' n : ℕ, fouterm c x (n + n₀))
@@ -44,17 +44,13 @@ noncomputable def DivDiscBound : ℝ :=
 include hpoly in
 /-- Polynomial growth of `c` is preserved under shifting the index by `n₀`. -/
 theorem hpoly' : (fun n : ℕ ↦ c (n + n₀)) =O[atTop] fun n : ℕ ↦ (n ^ k : ℝ) := by
-  have h₁ : Tendsto (fun n : ℕ ↦ (n : ℤ) + n₀) atTop atTop :=
-    tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop
-  have h₂ : (fun n : ℕ ↦ ((n + n₀ : ℤ) : ℝ)) =O[atTop] fun n : ℕ ↦ (n : ℝ) := by
+  have h : (fun n : ℕ ↦ (n + n₀ : ℝ)) =O[atTop] fun n : ℕ ↦ (n : ℝ) := by
     simpa using (isBigO_refl (fun n : ℕ ↦ (n : ℝ)) atTop).add
       ((isLittleO_const_id_atTop (n₀ : ℝ)).isBigO.comp_tendsto tendsto_natCast_atTop_atTop)
-  exact (hpoly.comp_tendsto h₁).trans (h₂.pow k)
+  refine (hpoly.comp_tendsto (tendsto_add_atTop_nat n₀)).trans ?_
+  simpa [Function.comp_def] using h.pow k
 
 section aux
-
-private lemma one_sub_exp_le_norm (x : ℂ) : 1 - rexp x.re ≤ ‖1 - cexp x‖ := by
-  simpa [Complex.norm_exp] using norm_sub_norm_le 1 (cexp x)
 
 private lemma one_sub_exp_pos {r : ℝ} (hr : 0 < r) (n : ℕ+) : 0 < 1 - rexp (-r * n) := by
   simp [hr]
@@ -90,10 +86,10 @@ private lemma norm_tsum_fouterm_le : ‖∑' n : ℕ, fouterm c z (n + n₀)‖ 
   rw [← tsum_mul_left]
   refine (norm_tsum_le_tsum_norm hcsum.norm).trans <| Summable.tsum_le_tsum (fun n ↦ ?_)
     hcsum.norm ((summable_norm_mul_exp c n₀ k hpoly).mul_left _)
-  have h : (π * I * ((n + n₀ : ℤ) : ℂ) * z).re = -π * n₀ * z.im + -π * n * z.im := by
+  have h : (π * I * (n + n₀ : ℂ) * z).re = -π * n₀ * z.im + -π * n * z.im := by
     simp
     ring
-  rw [fouterm, norm_mul, Complex.norm_exp, h, Real.exp_add, mul_left_comm]
+  rw [fouterm, Nat.cast_add, norm_mul, Complex.norm_exp, h, Real.exp_add, mul_left_comm]
   gcongr
   linarith [mul_nonneg (mul_nonneg pi_pos.le n.cast_nonneg) (sub_nonneg.2 hz.le)]
 
@@ -109,7 +105,7 @@ private lemma le_norm_Δ :
       (multipliable_one_sub_exp_pow pi_pos) hm.norm
     rw [norm_pow]
     refine pow_le_pow_left₀ (one_sub_exp_pos pi_pos n).le
-      (le_trans ?_ (one_sub_exp_le_norm _)) 24
+      (le_trans ?_ (Complex.one_sub_rexp_re_le _)) 24
     have h : (2 * π * I * n * z).re = -2 * π * n * z.im := by simp
     rw [h]
     refine sub_le_sub_left (Real.exp_le_exp.2 ?_) 1
@@ -137,6 +133,9 @@ theorem DivDiscBoundOfPolyFourierCoeff :
       rw [DivDiscBound, hE]
       field_simp
 
+theorem DivDiscBound_nonneg : 0 ≤ DivDiscBound c n₀ :=
+  div_nonneg (by positivity) (tprod_one_sub_exp_pow_pos pi_pos).le
+
 include hpoly hcn₀ in
 theorem DivDiscBound_pos : 0 < DivDiscBound c n₀ :=
   div_pos ((summable_norm_mul_exp c n₀ k hpoly).tsum_pos (fun _ ↦ by positivity) 0
@@ -160,13 +159,12 @@ section Corollaries
 
 theorem norm_φ₀_le : ∃ C₀ > 0, ∀ z : ℍ, 1 / 2 < z.im →
     norm (φ₀ z) ≤ C₀ * rexp (-2 * π * z.im) := by
-  let c : ℤ → ℂ := fun n ↦ n * (σ 3 n.toNat)
+  let c : ℕ → ℂ := fun n ↦ n * σ 3 n
   have hcpoly : c =O[atTop] (fun n ↦ (n ^ 5 : ℝ)) := by
-    refine .of_bound 1 ((eventually_ge_atTop 0).mono fun n hn ↦ ?_)
-    obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le hn
+    refine .of_bound 1 (.of_forall fun m ↦ ?_)
     calc ‖c m‖ = m * σ 3 m := by simp [c]
       _ ≤ m * (m ^ 4 : ℕ) := by gcongr; exact sigma_le_pow_succ 3 m
-      _ = 1 * ‖((m : ℤ) : ℝ) ^ 5‖ := by simp; ring
+      _ = 1 * ‖(m : ℝ) ^ 5‖ := by simp; ring
   have hc4 : c 4 ≠ 0 := by simp [c]
   refine ⟨DivDiscBound c 4, DivDiscBound_pos c 4 hc4 5 hcpoly, fun z hz ↦ ?_⟩
   simp only [φ₀]
