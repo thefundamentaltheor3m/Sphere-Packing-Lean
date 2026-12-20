@@ -1,6 +1,18 @@
+/-
+Copyright (c) 2026 Felix Pernegger. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Felix Pernegger, Sidharth Hariharan
+-/
 module
 
 public import Mathlib
+
+public import SpherePacking.ForMathlib.Intervals
+
+/-! # Contour Integration
+
+[TODO] write a nice docstring
+-/
 
 @[expose] public noncomputable section
 
@@ -362,6 +374,7 @@ theorem goal1' {s : Set ℂ} (h : γ.IsPiecewiseC1) (F : ℂ → ℂ)
     -- induction n with
     -- | zero => simp_all
     -- | succ n ih =>
+
       sorry
   _ = ∑ i : Fin n, ∮ z in δ i, f z := by simp only [δ, contourIntegral_subpath]
   _ = ∑ i : Fin n, (F (γ (pieces i.succ)) - F (γ (pieces i.castSucc))) := by
@@ -378,7 +391,7 @@ theorem goal1' {s : Set ℂ} (h : γ.IsPiecewiseC1) (F : ℂ → ℂ)
       apply himg
       use (Icc.convexComb (pieces i.castSucc) (pieces i.succ)) t
       exact ht
-  _ = F (γ (pieces (Fin.last n))) - F (γ (pieces 0)) := sorry
+  _ = F (γ (pieces (Fin.last n))) - F (γ (pieces 0)) := Fin.sum_sub (F ∘ γ ∘ pieces)
   _ = _ := by
     congr 1 <;> simp [hfirst, hlast]
 
