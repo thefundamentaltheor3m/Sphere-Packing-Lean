@@ -27,20 +27,17 @@ theorem sum_fin_integral_adjacent_intervals {n : ℕ} {a : Fin (n + 1) → ℝ}
     intro k hk
     rw [show b k = a ⟨k, Nat.lt_add_right 1 hk⟩ by grind]
     congr
-  have hbsucc : ∀ (k : ℕ) (hk : k < n), b (k + 1) = a (⟨k, hk⟩ : Fin n).succ := by grind
-  have hbgt' : ∀ (k : ℕ), n ≤ k → b k = b (k + 1) := by grind
+  have hbgt : ∀ (k : ℕ), n ≤ k → b k = b (k + 1) := by grind
   calc
   _ = ∑ i ∈ Finset.range n, ∫ (x : ℝ) in (b i)..(b <| i + 1), f x ∂μ := by
     congr
     ext k
     by_cases hk : k < n
     · grind
-    · simp [hk, ↓reduceDIte, hbgt' k (not_lt.mp hk)]
+    · simp [hk, ↓reduceDIte, hbgt k (not_lt.mp hk)]
   _ = _ := by
     rw [sum_integral_adjacent_intervals (a := b)]
     · grind
-    · intro k hk
-      rw [hbcastSucc k hk, hbsucc k hk]
-      exact hint ⟨k, hk⟩
+    · grind
 
 end intervalIntegral
