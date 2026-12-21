@@ -8,6 +8,7 @@ module
 public import Mathlib
 
 public import SpherePacking.ForMathlib.Intervals
+public import SpherePacking.ForMathlib.IntervalIntegral
 
 /-! # Contour Integration
 
@@ -49,10 +50,6 @@ def Path.IsPiecewise {X : Type*} [TopologicalSpace X] {a b : X}
 
 def PathIntegrable (f : ℂ → ℂ) {a b : ℂ} (γ : Path a b) : Prop :=
   IntervalIntegrable (fun z ↦ f (γ.extend z) * (deriv γ.extend z)) volume 0 1
-
-lemma PathIntegrable.subpath {f : ℂ → ℂ} {a b : ℂ} {γ : Path a b} (hf : PathIntegrable f γ)
-    (t₁ t₂ : I) : PathIntegrable f (γ.subpath t₁ t₂) := by
-  sorry
 
 abbrev Path.IsPiecewiseC1 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {a b : E}
     (γ : Path a b) : Prop :=
@@ -222,6 +219,10 @@ lemma Path.deriv_extend_subpath {F : Type*} [NormedAddCommGroup F] [NormedSpace 
   filter_upwards [Ioo_mem_nhds hu.1 hu.2] with v hv using
     γ.extend_subpath t₀ t₁ (Ioo_subset_Icc_self hv)
 
+lemma PathIntegrable.subpath {f : ℂ → ℂ} {a b : ℂ} {γ : Path a b} (hf : PathIntegrable f γ)
+    (t₁ t₂ : I) : PathIntegrable f (γ.subpath t₁ t₂) := by
+  sorry
+
 theorem contourIntegral_subpath {x y : ℂ} (g : ℂ → E) (γ : Path x y) (t₀ t₁ : I) :
     ∮ z in γ.subpath t₀ t₁, g z = ∫ t in t₀..t₁, deriv γ.extend t • g (γ.extend t) := by
   have h := intervalIntegral.smul_integral_comp_mul_add (a := 0) (b := 1)
@@ -358,6 +359,7 @@ theorem goal1 {s : Set ℂ} (h : ∀ x ∈ Ioo 0 1, DifferentiableAt ℝ γ.exte
   _ = _ := by grind
 
 #check integral_image_eq_integral_abs_deriv_smul
+#check intervalIntegral.sum_integral_adjacent_intervals
 
 -- Piecewise C1 version, do as sum over pieces of differentiable version
 theorem goal1' {s : Set ℂ} (h : γ.IsPiecewiseC1) (F : ℂ → ℂ)
@@ -371,11 +373,13 @@ theorem goal1' {s : Set ℂ} (h : γ.IsPiecewiseC1) (F : ℂ → ℂ)
   calc
   _ = ∑ i : Fin n,
         ∫ (t : ℝ) in (pieces i.castSucc)..(pieces i.succ), (deriv γ.extend t) • f (γ.extend t) := by
-    -- induction n with
-    -- | zero => simp_all
-    -- | succ n ih =>
-
-      sorry
+      rw [intervalIntegral.sum_fin_integral_adjacent_intervals (a := fun k ↦ pieces k)]
+      · simp [hfirst, hlast]
+      · intro k
+        refine (hint.mono_set ?_).congr ?_
+        · simp [uIcc_subset_Icc]
+        · intro _
+          simp [mul_comm]
   _ = ∑ i : Fin n, ∮ z in δ i, f z := by simp only [δ, contourIntegral_subpath]
   _ = ∑ i : Fin n, (F (γ (pieces i.succ)) - F (γ (pieces i.castSucc))) := by
     congr 1
