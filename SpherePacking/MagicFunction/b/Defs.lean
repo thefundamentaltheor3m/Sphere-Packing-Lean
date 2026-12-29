@@ -11,8 +11,14 @@ public import SpherePacking.MagicFunction.b.Psi
 # The Function `b`: definitions
 
 This file defines Viazovska's function `b` via its integral representations: the complex
-integrands `Ψⱼ'`, their restrictions `Ψⱼ` to the contours, the integrals `Jⱼ'` as functions of a
-real variable, and the radial functions `Jⱼ` and `b` on `ℝ⁸`.
+integrands `Ψⱼ'`, their restrictions `Ψⱼ` to the contours, the integrals `Jⱼ'Complex` and
+`b'Complex` as functions of a complex variable, their restrictions `Jⱼ'` and `b'` to the real line,
+and the radial functions `Jⱼ` and `b` on `ℝ⁸`.
+
+The parameter `s` of the integrands is complex: the integrals make sense for complex `s`, and
+`b'Complex` is the function to which analytic continuation arguments apply. The real-variable
+versions are what the Schwartz theory and the radial functions use; they agree with the complex
+ones by `rfl`.
 
 The bundled Schwartz versions of these functions are defined in
 `SpherePacking.MagicFunction.b.Schwartz`, since they depend on proofs of smoothness and decay.
@@ -27,45 +33,21 @@ open scoped UpperHalfPlane
 
 noncomputable section Integrands
 
-variable (r : ℝ)
+variable (s : ℂ)
 
 namespace MagicFunction.b.ComplexIntegrands
 
-def Ψ₁' : ℂ → ℂ := fun z ↦ (ψT' z) * cexp (π * I * r * z)
+def Ψ₁' : ℂ → ℂ := fun z ↦ (ψT' z) * cexp (π * I * s * z)
 
-def Ψ₂' : ℂ → ℂ := fun z ↦ (ψT' z) * cexp (π * I * r * z)
+def Ψ₂' : ℂ → ℂ := fun z ↦ (ψT' z) * cexp (π * I * s * z)
 
-def Ψ₃' : ℂ → ℂ := fun z ↦ (ψT' z) * cexp (π * I * r * z)
+def Ψ₃' : ℂ → ℂ := fun z ↦ (ψT' z) * cexp (π * I * s * z)
 
-def Ψ₄' : ℂ → ℂ := fun z ↦ (ψT' z) * cexp (π * I * r * z)
+def Ψ₄' : ℂ → ℂ := fun z ↦ (ψT' z) * cexp (π * I * s * z)
 
-def Ψ₅' : ℂ → ℂ := fun z ↦ (ψI' z) * cexp (π * I * r * z)
+def Ψ₅' : ℂ → ℂ := fun z ↦ (ψI' z) * cexp (π * I * s * z)
 
-def Ψ₆' : ℂ → ℂ := fun z ↦ (ψS' z) * cexp (π * I * r * z)
-
-section Def
-
--- We write some API that allows us to express the `(Ψᵢ' r)` as functions when needed.
-
-lemma Ψ₁'_def : Ψ₁' r = fun z ↦ (ψT' z) * cexp (π * I * r * z) :=
-  rfl
-
-lemma Ψ₂'_def : Ψ₂' r = fun z ↦ (ψT' z) * cexp (π * I * r * z) :=
-  rfl
-
-lemma Ψ₃'_def : Ψ₃' r = fun z ↦ (ψT' z) * cexp (π * I * r * z) :=
-  rfl
-
-lemma Ψ₄'_def : Ψ₄' r = fun z ↦ (ψT' z) * cexp (π * I * r * z) :=
-  rfl
-
-lemma Ψ₅'_def : Ψ₅' r = fun z ↦ (ψI' z) * cexp (π * I * r * z) :=
-  rfl
-
-lemma Ψ₆'_def : Ψ₆' r = fun z ↦ (ψS' z) * cexp (π * I * r * z) :=
-  rfl
-
-end Def
+def Ψ₆' : ℂ → ℂ := fun z ↦ (ψS' z) * cexp (π * I * s * z)
 
 end MagicFunction.b.ComplexIntegrands
 
@@ -73,65 +55,67 @@ namespace MagicFunction.b.RealIntegrands
 
 open MagicFunction.b.ComplexIntegrands
 
-def Ψ₁ : ℝ → ℂ := fun t ↦ I * Ψ₁' r (z₁' t)
+def Ψ₁ : ℝ → ℂ := fun t ↦ I * Ψ₁' s (z₁' t)
 
-def Ψ₂ : ℝ → ℂ := fun t ↦ Ψ₂' r (z₂' t)
+def Ψ₂ : ℝ → ℂ := fun t ↦ Ψ₂' s (z₂' t)
 
-def Ψ₃ : ℝ → ℂ := fun t ↦ I * Ψ₃' r (z₃' t)
+def Ψ₃ : ℝ → ℂ := fun t ↦ I * Ψ₃' s (z₃' t)
 
-def Ψ₄ : ℝ → ℂ := fun t ↦ -1 * Ψ₄' r (z₄' t)
+def Ψ₄ : ℝ → ℂ := fun t ↦ -1 * Ψ₄' s (z₄' t)
 
-def Ψ₅ : ℝ → ℂ := fun t ↦ I * Ψ₅' r (z₅' t)
+def Ψ₅ : ℝ → ℂ := fun t ↦ I * Ψ₅' s (z₅' t)
 
-def Ψ₆ : ℝ → ℂ := fun t ↦ I * Ψ₆' r (z₆' t)
-
-section Def
-
--- We write some API that allows us to express the `(Ψᵢ r)` as functions when needed.
-
-lemma Ψ₁_def : Ψ₁ r = fun t ↦ I * Ψ₁' r (z₁' t) :=
-  rfl
-
-lemma Ψ₂_def : Ψ₂ r = fun t ↦ Ψ₂' r (z₂' t) :=
-  rfl
-
-lemma Ψ₃_def : Ψ₃ r = fun t ↦ I * Ψ₃' r (z₃' t) :=
-  rfl
-
-lemma Ψ₄_def : Ψ₄ r = fun t ↦ -1 * Ψ₄' r (z₄' t) :=
-  rfl
-
-lemma Ψ₅_def : Ψ₅ r = fun t ↦ I * Ψ₅' r (z₅' t) :=
-  rfl
-
-lemma Ψ₆_def : Ψ₆ r = fun t ↦ I * Ψ₆' r (z₆' t) :=
-  rfl
-
-end Def
+def Ψ₆ : ℝ → ℂ := fun t ↦ I * Ψ₆' s (z₆' t)
 
 end MagicFunction.b.RealIntegrands
 
 end Integrands
 
+namespace MagicFunction.b.ComplexIntegrals
+
+noncomputable section Complex_Input
+
+open MagicFunction.b.RealIntegrands
+
+def J₁'Complex : ℂ → ℂ := fun s ↦ ∫ t in (0 : ℝ)..1, Ψ₁ s t
+
+def J₂'Complex : ℂ → ℂ := fun s ↦ ∫ t in (0 : ℝ)..1, Ψ₂ s t
+
+def J₃'Complex : ℂ → ℂ := fun s ↦ ∫ t in (0 : ℝ)..1, Ψ₃ s t
+
+def J₄'Complex : ℂ → ℂ := fun s ↦ ∫ t in (0 : ℝ)..1, Ψ₄ s t
+
+def J₅'Complex : ℂ → ℂ := fun s ↦ -2 * ∫ t in (0 : ℝ)..1, Ψ₅ s t
+
+def J₆'Complex : ℂ → ℂ := fun s ↦ -2 * ∫ t in Ici (1 : ℝ), Ψ₆ s t
+
+/-- The extension of `b'` to a complex variable, defined by the same contour integrals. -/
+def b'Complex : ℂ → ℂ := fun s ↦
+  J₁'Complex s + J₂'Complex s + J₃'Complex s + J₄'Complex s + J₅'Complex s + J₆'Complex s
+
+end Complex_Input
+
+end MagicFunction.b.ComplexIntegrals
+
 namespace MagicFunction.b.RealIntegrals
 
 noncomputable section Real_Input
 
-open MagicFunction.b.RealIntegrands
+open MagicFunction.b.ComplexIntegrals
 
-def J₁' : ℝ → ℂ := fun x ↦ ∫ t in (0 : ℝ)..1, Ψ₁ x t
+def J₁' : ℝ → ℂ := fun s ↦ J₁'Complex s
 
-def J₂' : ℝ → ℂ := fun x ↦ ∫ t in (0 : ℝ)..1, Ψ₂ x t
+def J₂' : ℝ → ℂ := fun s ↦ J₂'Complex s
 
-def J₃' : ℝ → ℂ := fun x ↦ ∫ t in (0 : ℝ)..1, Ψ₃ x t
+def J₃' : ℝ → ℂ := fun s ↦ J₃'Complex s
 
-def J₄' : ℝ → ℂ := fun x ↦ ∫ t in (0 : ℝ)..1, Ψ₄ x t
+def J₄' : ℝ → ℂ := fun s ↦ J₄'Complex s
 
-def J₅' : ℝ → ℂ := fun x ↦ -2 * ∫ t in (0 : ℝ)..1, Ψ₅ x t
+def J₅' : ℝ → ℂ := fun s ↦ J₅'Complex s
 
-def J₆' : ℝ → ℂ := fun x ↦ 2 * ∫ t in Ici (1 : ℝ), Ψ₆ x t
+def J₆' : ℝ → ℂ := fun s ↦ J₆'Complex s
 
-def b' : ℝ → ℂ := fun x ↦ J₁' x + J₂' x + J₃' x + J₄' x + J₅' x + J₆' x
+def b' : ℝ → ℂ := fun s ↦ J₁' s + J₂' s + J₃' s + J₄' s + J₅' s + J₆' s
 
 end Real_Input
 
@@ -158,7 +142,5 @@ def J₆ : V → ℂ := fun x ↦ J₆' (‖x‖ ^ 2)
 def b : V → ℂ := fun x ↦ b' (‖x‖ ^ 2)
 
 end Vector_Input
-
-lemma b_eq (x : V) : b x = J₁ x + J₂ x + J₃ x + J₄ x + J₅ x + J₆ x := rfl
 
 end MagicFunction.b.RadialFunctions

@@ -216,7 +216,54 @@ lemma ψS_slash_ST_explicit {z : ℂ} (hz : 0 < z.im) :
 lemma ψS_slash_S_explicit {z : ℂ} (hz : 0 < z.im) : ψI' z = ψS' (-1 / z) * z ^ 2 := by
   rw [ψI'_eq_ψI_of_mem hz, ← ψS_slash_S, ψS_slash_S_apply]
 
+lemma ψI'_sub_one {z : ℂ} (hz : 0 < z.im) : ψI' (z - 1) = ψT' z := by
+  rw [ψT'_def hz, ψI'_def (by simpa using hz), ← ψT_slash_T, modular_slash_T_apply]
+  congr 1
+  ext
+  simp
+
+lemma ψS_slash_TSTS_explicit {z : ℂ} (hz : 0 < z.im) :
+    ψT' z = ψS' (-1 / (z - 1)) * (z - 1) ^ 2 := by
+  rw [← ψI'_sub_one hz, ψS_slash_S_explicit (by simpa using hz)]
+
 end slash_explicit
+
+section continuity
+
+open UpperHalfPlane
+
+local notation "ℍ₀" => upperHalfPlaneSet
+
+theorem differentiableOn_ψS' : DifferentiableOn ℂ ψS' ℍ₀ := by
+  have hG := UpperHalfPlane.mdifferentiable_iff.mp (ModularFormClass.holo G_MF)
+  have hΔ := UpperHalfPlane.mdifferentiable_iff.mp CuspForm.discriminant.holo'
+  refine ((hG.div hΔ fun z hz ↦ ?_).const_mul (-1 / 2 : ℂ)).congr fun z hz ↦ ?_
+  · simp [Function.comp_apply, ofComplex_apply_of_im_pos hz, ModularForm.discriminant_ne_zero]
+  · simp [ψS'_def hz, ψS_eq_neg_one_half_smul_G_div_disc, ofComplex_apply_of_im_pos hz,
+      mul_div_assoc]
+
+theorem differentiableOn_ψI' : DifferentiableOn ℂ ψI' ℍ₀ := by
+  have hne : ∀ z ∈ ℍ₀, z ≠ 0 := fun z hz ↦ ne_zero ⟨z, hz⟩
+  have hS : DifferentiableOn ℂ (fun z ↦ ψS' (-1 / z)) ℍ₀ :=
+    differentiableOn_ψS'.comp ((differentiableOn_const _).div differentiableOn_id hne)
+      neg_inv_mapsto
+  exact (hS.mul (differentiableOn_id.pow 2)).congr fun z hz ↦ ψS_slash_S_explicit hz
+
+theorem differentiableOn_ψT' : DifferentiableOn ℂ ψT' ℍ₀ := by
+  have hne : ∀ z ∈ ℍ₀, z + 1 ≠ 0 := fun z hz ↦ ne_zero ⟨z + 1, by simpa using hz⟩
+  have hadd : DifferentiableOn ℂ (fun z : ℂ ↦ z + 1) ℍ₀ := by fun_prop
+  have hS : DifferentiableOn ℂ (fun z ↦ ψS' (-1 / (z + 1))) ℍ₀ :=
+    differentiableOn_ψS'.comp ((differentiableOn_const _).div hadd hne)
+      (neg_inv_add_mapsto (by simp))
+  exact (hS.mul (hadd.pow 2)).congr fun z hz ↦ ψS_slash_ST_explicit hz
+
+theorem continuousOn_ψS' : ContinuousOn ψS' ℍ₀ := differentiableOn_ψS'.continuousOn
+
+theorem continuousOn_ψI' : ContinuousOn ψI' ℍ₀ := differentiableOn_ψI'.continuousOn
+
+theorem continuousOn_ψT' : ContinuousOn ψT' ℍ₀ := differentiableOn_ψT'.continuousOn
+
+end continuity
 
 section rels_explicit
 

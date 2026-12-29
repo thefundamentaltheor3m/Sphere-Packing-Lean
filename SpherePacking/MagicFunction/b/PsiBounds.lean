@@ -117,4 +117,16 @@ theorem norm_ψT_le {z : ℍ} (hz : 1 / 2 < z.im) : ‖ψT z‖ ≤ ψIBound * r
   rw [vadd_im] at h
   rwa [ψT, modular_slash_T_apply]
 
+theorem norm_ψS'_le {z : ℂ} (hz : 1 / 2 < z.im) : ‖ψS' z‖ ≤ ψSBound * rexp (-π * z.im) := by
+  rw [ψS'_def (one_half_pos.trans hz)]
+  exact norm_ψS_le hz
+
+theorem norm_ψI'_le {z : ℂ} (hz : 1 / 2 < z.im) : ‖ψI' z‖ ≤ ψIBound * rexp (2 * π * z.im) := by
+  rw [ψI'_def (one_half_pos.trans hz)]
+  exact norm_ψI_le hz
+
+theorem norm_ψT'_le {z : ℂ} (hz : 1 / 2 < z.im) : ‖ψT' z‖ ≤ ψIBound * rexp (2 * π * z.im) := by
+  rw [ψT'_def (one_half_pos.trans hz)]
+  exact norm_ψT_le hz
+
 end MagicFunction.PsiBounds
