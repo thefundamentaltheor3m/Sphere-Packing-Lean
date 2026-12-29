@@ -17,7 +17,8 @@ import SpherePacking.ModularForms.E2
 # Bounding Functions with Polynomially-Growing Fourier Coefficients
 
 This file proves Lemma 7.4 of the blueprint: an upper bound on the ratio between a function whose
-Fourier coefficients grow polynomially and its discriminant.
+Fourier coefficients grow polynomially and its discriminant. As a corollary, we obtain the bound
+`norm_φ₀_le` on `φ₀`.
 -/
 
 @[expose] public section
@@ -49,6 +50,18 @@ theorem hpoly' : (fun n : ℕ ↦ c (n + n₀)) =O[atTop] fun n : ℕ ↦ (n ^ k
       ((isLittleO_const_id_atTop (n₀ : ℝ)).isBigO.comp_tendsto tendsto_natCast_atTop_atTop)
   refine (hpoly.comp_tendsto (tendsto_add_atTop_nat n₀)).trans ?_
   simpa [Function.comp_def] using h.pow k
+
+include hpoly in
+/-- A Fourier series with polynomially growing coefficients converges on `ℍ`. -/
+theorem summable_fouterm_of_isBigO : Summable fun i : ℕ ↦ fouterm c z (i + n₀) := by
+  have hr : ‖cexp (π * I * z)‖ < 1 := by
+    simpa [Complex.norm_exp] using mul_pos pi_pos z.im_pos
+  refine ((summable_real_norm_mul_geometric_of_norm_lt_one hr (u := fun n : ℕ ↦ c (n + n₀))
+    (mod_cast hpoly' c n₀ k hpoly)).of_norm.mul_left (cexp (π * I * n₀ * z))).congr fun n ↦ ?_
+  rw [fouterm, ← Complex.exp_natCast_mul, mul_left_comm, ← Complex.exp_add]
+  congr 2
+  push_cast
+  ring
 
 section aux
 
@@ -157,22 +170,56 @@ end sigma
 
 section Corollaries
 
+/-- The coefficients of `E₂E₄ - E₆ = 720 ∑ n σ₃(n) e^{2πinz}` as a Fourier series in `e^{πiz}`:
+the `m`-th coefficient is `720 (m/2) σ₃(m/2)` for even `m`, and vanishes for odd `m`. -/
+private noncomputable def coeffE₂E₄E₆ (m : ℕ) : ℂ :=
+  if Even m then 720 * (m / 2 : ℕ) * σ 3 (m / 2) else 0
+
+private lemma coeffE₂E₄E₆_isBigO : coeffE₂E₄E₆ =O[atTop] fun n ↦ (n ^ 5 : ℝ) := by
+  refine .of_bound 720 (.of_forall fun m ↦ ?_)
+  have h : m / 2 * σ 3 (m / 2) ≤ m ^ 5 :=
+    (Nat.mul_le_mul_left _ (sigma_le_pow_succ 3 _)).trans <| by
+      rw [← pow_succ']
+      exact Nat.pow_le_pow_left (Nat.div_le_self m 2) 5
+  rw [coeffE₂E₄E₆]
+  split_ifs
+  · rw [mul_assoc, ← Nat.cast_mul, norm_mul, Complex.norm_natCast]
+    simpa using mod_cast h
+  · simp
+
+private lemma E₂_mul_E₄_sub_E₆_eq_tsum_fouterm (x : ℍ) :
+    E₂ x * E₄ x - E₆ x = ∑' n : ℕ, fouterm coeffE₂E₄E₆ x (n + 2) := by
+  rw [E₂_mul_E₄_sub_E₆_qexp, ← tsum_mul_left, tsum_pnat_eq_tsum_succ
+    (f := fun n : ℕ ↦ (720 * (n * σ 3 n * cexp (2 * π * I * n * x)) : ℂ)),
+    ← (mul_right_injective₀ two_ne_zero).tsum_eq (f := fun n ↦ fouterm coeffE₂E₄E₆ x (n + 2))]
+  · refine tsum_congr fun k ↦ ?_
+    have h : (2 * k + 2) / 2 = k + 1 := by lia
+    simp [fouterm, coeffE₂E₄E₆, h, parity_simps]
+    ring_nf
+  · intro n hn
+    obtain ⟨k, rfl⟩ | hodd := n.even_or_odd
+    · exact ⟨k, two_mul k⟩
+    · simp [fouterm, coeffE₂E₄E₆, parity_simps, hodd] at hn
+
+/-- `φ₀(z) = O(e^{-2π Im z})` on `Im z > 1/2` (the blueprint's `cor:phi0-bound`). -/
 theorem norm_φ₀_le : ∃ C₀ > 0, ∀ z : ℍ, 1 / 2 < z.im →
     norm (φ₀ z) ≤ C₀ * rexp (-2 * π * z.im) := by
-  let c : ℕ → ℂ := fun n ↦ n * σ 3 n
-  have hcpoly : c =O[atTop] (fun n ↦ (n ^ 5 : ℝ)) := by
-    refine .of_bound 1 (.of_forall fun m ↦ ?_)
-    calc ‖c m‖ = m * σ 3 m := by simp [c]
-      _ ≤ m * (m ^ 4 : ℕ) := by gcongr; exact sigma_le_pow_succ 3 m
-      _ = 1 * ‖(m : ℝ) ^ 5‖ := by simp; ring
-  have hc4 : c 4 ≠ 0 := by simp [c]
-  refine ⟨DivDiscBound c 4, DivDiscBound_pos c 4 hc4 5 hcpoly, fun z hz ↦ ?_⟩
-  simp only [φ₀]
-  calc _ ≤ _ := DivDiscBoundOfPolyFourierCoeff z hz c 4 ?_ 5 hcpoly
-        (fun z ↦ ((E₂ z) * (E₄ z) - (E₆ z)) ^ 2) ?_
-    _ = _ := by congr 2; ring
-  · sorry
-  · sorry
+  -- Write `φ₀ = A * (A / Δ)` with `A = E₂E₄ - E₆ = O(e^{2πiz})`: the first factor decays like
+  -- `e^{-2π Im z}` and the second is bounded by Lemma 7.4.
+  have hpoly := coeffE₂E₄E₆_isBigO
+  have hc2 : coeffE₂E₄E₆ 2 ≠ 0 := by simp [coeffE₂E₄E₆]
+  refine ⟨(∑' n : ℕ, ‖coeffE₂E₄E₆ (n + 2)‖ * rexp (-π * n / 2)) * DivDiscBound coeffE₂E₄E₆ 2,
+    mul_pos ((summable_norm_mul_exp _ 2 5 hpoly).tsum_pos (fun _ ↦ by positivity) 0
+      (by simpa using hc2)) (DivDiscBound_pos _ 2 hc2 5 hpoly), fun z hz ↦ ?_⟩
+  have hsum := summable_fouterm_of_isBigO z coeffE₂E₄E₆ 2 5 hpoly
+  have h₁ := norm_tsum_fouterm_le z hz _ 2 hsum 5 hpoly
+  have h₂ := DivDiscBoundOfPolyFourierCoeff z hz _ 2 hsum 5 hpoly _
+    E₂_mul_E₄_sub_E₆_eq_tsum_fouterm
+  rw [← E₂_mul_E₄_sub_E₆_eq_tsum_fouterm] at h₁
+  calc ‖φ₀ z‖ = ‖E₂ z * E₄ z - E₆ z‖ * ‖(E₂ z * E₄ z - E₆ z) / Δ z‖ := by
+        rw [φ₀, ← norm_mul, sq, mul_div_assoc]
+    _ ≤ _ := mul_le_mul h₁ h₂ (norm_nonneg _) (by positivity)
+    _ = _ := by simp [mul_comm, mul_left_comm]
 
 end Corollaries
 

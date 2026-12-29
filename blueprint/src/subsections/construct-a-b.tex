@@ -135,25 +135,27 @@ By absolute convergence, the product expands as a Cauchy product: the coefficien
 
 As corollaries, we have the following bounds for $\phi_0$, $\phi_{-2}$, and $\phi_{-4}$.
 
-\begin{corollary}\label{cor:phi0-bound}\uses{thm:ramanujan-formula, lemma:mod-div-disc-bound, lemma:Ek-Fourier, lemma:mod_form_poly_growth, lemma:poly-growth-mul}
+\begin{corollary}\label{cor:phi0-bound}\uses{def:phi4-phi2-phi0}\lean{MagicFunction.PolyFourierCoeffBound.norm_φ₀_le}\leanok
 There exists a constant $C_0 > 0$ such that
 \begin{equation}\label{eqn:phi0-bound}
 |\phi_0(z)| \le C_0 e^{-2 \pi \Im z}
 \end{equation}
 for all $z$ with $\Im z > 1/2$.
 \end{corollary}
-\begin{proof}
-The Fourier coefficients of $E_2$, $E_4$ and $E_6$ grow polynomially (Lemma~\ref{lemma:Ek-Fourier}), so by Lemma~\ref{lemma:poly-growth-mul} the same holds for the numerator $(E_2E_4 - E_6)^2$ of $\phi_0$. By Ramanujan's formula \eqref{eqn:DE4}, $E_2 E_4 - E_6 = 3E_4' = 720 \sum_{n \ge 1} n \sigma_3(n) e^{2 \pi i n z}$, so $n_0(E_2E_4 - E_6) = 2$ in the convention of Lemma~\ref{lemma:mod-div-disc-bound}, and hence
-\ifplastex
-\begin{equation*}
-    (E_2(z) E_4(z) - E_6(z))^{2} = 720^{2} e^{4 \pi i z} + O(e^{5 \pi i z}),
-\end{equation*}
-\else
+\begin{proof}\uses{thm:ramanujan-formula, lemma:mod-div-disc-bound, lemma:Ek-Fourier}\leanok
+By Ramanujan's formula \eqref{eqn:DE4} and the Fourier expansion of $E_4$ (Lemma~\ref{lemma:Ek-Fourier}),
 \begin{equation}
-    (E_2(z) E_4(z) - E_6(z))^{2} = 720^{2} e^{4 \pi i z} + O(e^{5 \pi i z}), \notag
+    A := E_2 E_4 - E_6 = 3E_4' = 720 \sum_{n \ge 1} n \sigma_3(n) e^{2 \pi i n z}.
 \end{equation}
-\fi
-i.e.\ $n_0 = 4$. The result follows from Lemma~\ref{lemma:mod-div-disc-bound}.
+In the convention of Lemma~\ref{lemma:mod-div-disc-bound}, this is a Fourier expansion in $e^{\pi i z}$ supported on even indices, with $n_0(A) = 2$ and coefficients $c_A(2n) = 720\, n \sigma_3(n) = O(n^5)$, since $\sigma_3(n) \le n^4$.
+Now write $\phi_0 = A \cdot (A / \Delta)$.
+Lemma~\ref{lemma:mod-div-disc-bound} with $n_0 = 2$ gives $|A(z) / \Delta(z)| \le C_A$ for $\Im z > 1/2$, and the termwise estimate from its proof gives
+\begin{equation}
+    |A(z)| \le \sum_{n \ge 2} |c_A(n)| e^{-\pi n \Im z} \le e^{-2 \pi \Im z} \sum_{n \ge 2} |c_A(n)| e^{-\pi (n - 2) / 2}
+\end{equation}
+in the same range.
+Multiplying the two bounds proves the claim, with $C_0 = C_A \sum_{n \ge 2} |c_A(n)| e^{-\pi (n - 2) / 2}$.
+Note that this does not require the Fourier expansion of the numerator $A^2$ itself, and hence avoids Lemma~\ref{lemma:poly-growth-mul}.
 \end{proof}
 
 \begin{corollary}\label{cor:phi2-bound}\uses{def:phi4-phi2-phi0, lemma:mod-div-disc-bound, lemma:Ek-Fourier, lemma:poly-growth-mul}
