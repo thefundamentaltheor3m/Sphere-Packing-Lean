@@ -168,14 +168,14 @@ The \emph{discriminant form} $\Delta(z)$ is given by
 This product formula allows us to prove positivity of $\Delta(it)$ for $t > 0$ later. But we need to first check its a modular form. For this we first need some definitions/ results.
 
 We define it as a $q$-series, which gives a holomorphic function on $\mathfrak{H}$.
-\begin{definition}\label{def:E2}\lean{E₂_eq}\leanok
+\begin{definition}\label{def:E2}\lean{EisensteinSeries.E2, EisensteinSeries.E2_eq_tsum_cexp}\leanok
 We set
 \begin{equation}\label{eqn:E2}
     E_2(z):= 1-24\sum_{n=1}^\infty \sigma_1(n)\,e^{2\pi i n z}.
 \end{equation}
 \end{definition}
 
-\begin{lemma}\label{lemma:E2-transform-S}\uses{def:E2}\leanok\lean{E₂_transform}
+\begin{lemma}\label{lemma:E2-transform-S}\uses{def:E2}\leanok\lean{E₂_S_transform}
 This function is not modular, however it satisfies
 \begin{equation}\label{eqn:E2-S-transform}
     z^{-2}\,E_2\left(-\frac{1}{z}\right) = E_2(z) -\frac{6i}{\pi}\, \frac{1}{z}.
